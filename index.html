@@ -374,7 +374,8 @@
   .ar-top > * { pointer-events: auto; }
   .ar-round {
     font: inherit; font-size: 18px; font-weight: 800; color: #fff; background: rgba(0, 0, 0, .45);
-    border: 2px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 8px 16px; cursor: pointer;
+    border: 2px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    white-space: nowrap;
   }
   .ar-round[hidden] { display: none; }
   .ar-hint {
@@ -415,6 +416,13 @@
   .ar-shot[hidden] { display: none; }
   .ar-shot img { max-width: 100%; max-height: 68vh; border: 6px solid #fff; border-radius: 12px; animation: pop .5s ease-out; }
   .ar-shot .sub { color: #ddd; font-size: 13px; }
+  .ar-shot img[hidden], .ar-shot .sub[hidden] { display: none; }
+  .ar-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 0; font-size: 22px; font-weight: 800; }
+  .ar-wait[hidden] { display: none; }
+  .ar-wait .ar-spin { font-size: 52px; line-height: 1; animation: arspin 1.4s ease-in-out infinite; }
+  @keyframes arspin { 0% { transform: rotate(0); } 50% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+  #arSave:disabled { opacity: .55; cursor: wait; transform: none; }
+  .ar-shot .ar-actions button { white-space: nowrap; margin-top: 0; }
 </style>
 </head>
 <body>
@@ -538,7 +546,7 @@
   <div class="ar-flash" id="arFlash"></div>
   <div class="ar-top">
     <button class="ar-round" id="arClose">✕ おわる</button>
-    <button class="ar-round" id="arCamBtn" hidden>📷 カメラを つかう</button>
+    <button class="ar-round" id="arCamBtn" aria-label="カメラを つかう" hidden>📷 カメラ</button>
     <button class="ar-round" id="arDelete" hidden>🗑 けす</button>
   </div>
   <div class="ar-hint" id="arHint" role="status"></div>
@@ -547,8 +555,13 @@
     <div class="ar-tray" id="arTray"></div>
   </div>
   <div class="ar-shot" id="arShot" hidden>
-    <img id="arShotImg" alt="とった しゃしん">
-    <div class="sub">がぞうを ながおし しても ほぞん できるよ</div>
+    <div class="ar-wait" id="arWait" role="status">
+      <span class="ar-spin" aria-hidden="true">⏳</span>
+      <span>ちょっとまってね…</span>
+      <span class="sub">しゃしんを つくっているよ</span>
+    </div>
+    <img id="arShotImg" alt="とった しゃしん" hidden>
+    <div class="sub" id="arShotNote" hidden>がぞうを ながおし しても ほぞん できるよ</div>
     <div class="ar-actions">
       <button class="primary" id="arSave">💾 ほぞん</button>
       <button class="secondary" id="arShotBack">もどる</button>
@@ -1730,67 +1743,95 @@
   $('arCamBtn').addEventListener('click', startCamera);
 
   // しゃしんを とる（カメラの えいぞう ＋ シールを 1まいの がぞうに する）
-  let arShotFile = null;
+  let arShotFile = null, arShotId = 0;
+  // しゃしんの がめんを「ちょっとまってね」と「ほぞん できる」で きりかえる
+  function arShotState(ready) {
+    $('arWait').hidden = ready;
+    $('arShotImg').hidden = !ready;
+    $('arShotNote').hidden = !ready;
+    $('arSave').disabled = !ready;
+    $('arSave').textContent = ready ? '💾 ほぞん' : '⏳ まってね';
+  }
   $('arShutter').addEventListener('click', () => {
+    if (!$('arShot').hidden) return;   // しゃしんを つくっている あいだは おせない
+    const id = ++arShotId;
+    arShotFile = null;
+    const flash = $('arFlash');
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    tone(1200, 0, .05, 'square', .1); tone(700, .06, .08, 'square', .08);
+    // さきに「ちょっとまってね」を がめんに だしてから、しゃしんを つくる
     const C = arCam(), v = $('arVideo');
+    let frame = null;   // シャッターを おした ときの カメラの えいぞうを とっておく
+    if (ar.stream && v.videoWidth) {
+      frame = document.createElement('canvas');
+      frame.width = v.videoWidth; frame.height = v.videoHeight;
+      frame.getContext('2d').drawImage(v, 0, 0);
+    }
+    const items = ar.items.filter(it => it.L).map(it => ({ it, L: { ...it.L }, size: it.size }));
+    arShotState(false);
+    $('arShot').hidden = false;
+    requestAnimationFrame(() => setTimeout(() => arMakePhoto(id, C, frame, items), 30));
+  });
+  function arMakePhoto(id, C, frame, items) {
+    if (id !== arShotId || $('arShot').hidden) return;   // とちゅうで「もどる」を おした
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cv = document.createElement('canvas');
     cv.width = Math.round(C.W * dpr); cv.height = Math.round(C.H * dpr);
     const g = cv.getContext('2d');
     g.scale(dpr, dpr);
-    if (ar.stream && v.videoWidth) {
-      const k = Math.max(C.W / v.videoWidth, C.H / v.videoHeight), w = v.videoWidth * k, h = v.videoHeight * k;
-      g.drawImage(v, (C.W - w) / 2, (C.H - h) / 2, w, h);
+    if (frame) {
+      const k = Math.max(C.W / frame.width, C.H / frame.height), w = frame.width * k, h = frame.height * k;
+      g.drawImage(frame, (C.W - w) / 2, (C.H - h) / 2, w, h);
     } else {
       const grad = g.createRadialGradient(C.W * .3, C.H * .2, 0, C.W * .3, C.H * .2, Math.max(C.W, C.H));
       grad.addColorStop(0, '#ffd9c2'); grad.addColorStop(.6, '#b9a7ff'); grad.addColorStop(1, '#6f5bd6');
       g.fillStyle = grad; g.fillRect(0, 0, C.W, C.H);
     }
-    for (const it of ar.items) {
-      const L = it.L;
-      if (!L) continue;
+    for (const { it, L, size } of items) {
       g.save();
       g.translate(L.x, L.y); g.rotate(L.a);
       g.shadowColor = 'rgba(0, 0, 0, .35)'; g.shadowBlur = 12; g.shadowOffsetY = 6;
       const img = it.el.querySelector('img');
       if (img) {
         if (img.naturalWidth) {
-          const k = Math.min(it.size / img.naturalWidth, it.size / img.naturalHeight);
+          const k = Math.min(size / img.naturalWidth, size / img.naturalHeight);
           g.imageSmoothingEnabled = img.style.imageRendering !== 'pixelated';
           g.drawImage(img, -img.naturalWidth * k / 2, -img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k);
         }
       } else {
-        g.font = `${it.size * .8}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        g.font = `${size * .8}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
         g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(it.s, 0, 0);
       }
       g.restore();
     }
-    const flash = $('arFlash');
-    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
-    tone(1200, 0, .05, 'square', .1); tone(700, .06, .08, 'square', .08);
     cv.toBlob(blob => {
-      if (!blob) return;
+      if (id !== arShotId || $('arShot').hidden) return;
+      if (!blob) { $('arShot').hidden = true; arHint('しゃしんが つくれなかったよ。もういちど おしてね', 3000); return; }
       const t = new Date(), p = n => String(n).padStart(2, '0');
       arShotFile = new File([blob], `シール-${t.getFullYear()}${p(t.getMonth() + 1)}${p(t.getDate())}-${p(t.getHours())}${p(t.getMinutes())}${p(t.getSeconds())}.jpg`, { type: 'image/jpeg' });
       const img = $('arShotImg');
       if (img.src) URL.revokeObjectURL(img.src);
+      // がぞうが ひょうじ できたら「ほぞん」を おせるように する
+      img.onload = img.onerror = () => { if (id === arShotId) arShotState(true); };
       img.src = URL.createObjectURL(blob);
-      $('arShot').hidden = false;
     }, 'image/jpeg', .92);
-  });
+  }
   $('arSave').addEventListener('click', async () => {
-    if (!arShotFile) return;
+    const btn = $('arSave');
+    if (!arShotFile || btn.disabled) return;
     if (navigator.canShare && navigator.canShare({ files: [arShotFile] })) {
+      btn.disabled = true; btn.textContent = '⏳ まってね';   // ほぞんの がめんが でるまで
       try { await navigator.share({ files: [arShotFile] }); return; }
       catch (e) { if (e.name === 'AbortError') return; }
+      finally { btn.disabled = false; btn.textContent = '💾 ほぞん'; }
     }
     const a = document.createElement('a');
     a.href = $('arShotImg').src;
     a.download = arShotFile.name;
     document.body.appendChild(a); a.click(); a.remove();
   });
-  $('arShotBack').addEventListener('click', () => { $('arShot').hidden = true; });
+  $('arShotBack').addEventListener('click', () => { arShotId++; $('arShot').hidden = true; });
 
   // ---------- ログインと クラウド ほぞん（Firebase Firestore） ----------
   // データは Firestore の users/{なまえ} に ほぞんする。ブラウザにも コピーを おいておき、
