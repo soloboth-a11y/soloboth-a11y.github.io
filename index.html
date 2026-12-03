@@ -1644,7 +1644,13 @@
     if (!window.isSecureContext) return 'https:// の ページで ひらいてね';
     if (/Line\/|Instagram|FBAN|FBAV|Twitter|KAKAOTALK|YJApp/i.test(ua)) return 'アプリの なかの ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
     if (!e) return 'この ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
-    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return 'カメラが ゆるされていないよ。せっていで この サイトの カメラを「きょか」に してね';
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') {
+      // ホームがめんに おいた アプリや、スマホの せっていで とめられているときは、スマホの せっていで なおす
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (ios) return 'カメラが ゆるされていないよ。\niPhoneの「せってい」→「アプリ」→「Safari」→「カメラ」を「確認」か「許可」に してね。\nスクリーンタイムで カメラが とめられていないかも みてね';
+      if (/Android/.test(ua)) return 'カメラが ゆるされていないよ。\nChromeの「︙」→「せってい」→「サイトの せってい」→「カメラ」で この サイトを ゆるしてね。\nスマホの「せってい」→「アプリ」→「Chrome」→「権限」で カメラも ゆるしてね';
+      return 'カメラが ゆるされていないよ。せっていで この サイトの カメラを「きょか」に してね';
+    }
     if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return 'カメラが みつからないよ';
     if (e.name === 'NotReadableError' || e.name === 'AbortError') return 'ほかの アプリが カメラを つかっているかも。とじてから もういちど おしてね';
     return 'カメラが つかえなかったよ';
