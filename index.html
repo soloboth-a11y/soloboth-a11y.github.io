@@ -538,6 +538,7 @@
   <div class="ar-flash" id="arFlash"></div>
   <div class="ar-top">
     <button class="ar-round" id="arClose">✕ おわる</button>
+    <button class="ar-round" id="arCamBtn" hidden>📷 カメラを つかう</button>
     <button class="ar-round" id="arDelete" hidden>🗑 けす</button>
   </div>
   <div class="ar-hint" id="arHint" role="status"></div>
@@ -1637,35 +1638,68 @@
     tray.scrollLeft = 0;
   }
 
+  // カメラを ひらく。つかえないときは その りゆうを がめんに だす
+  function camReason(e) {
+    const ua = navigator.userAgent;
+    if (!window.isSecureContext) return 'https:// の ページで ひらいてね';
+    if (/Line\/|Instagram|FBAN|FBAV|Twitter|KAKAOTALK|YJApp/i.test(ua)) return 'アプリの なかの ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
+    if (!e) return 'この ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return 'カメラが ゆるされていないよ。せっていで この サイトの カメラを「きょか」に してね';
+    if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return 'カメラが みつからないよ';
+    if (e.name === 'NotReadableError' || e.name === 'AbortError') return 'ほかの アプリが カメラを つかっているかも。とじてから もういちど おしてね';
+    return 'カメラが つかえなかったよ';
+  }
+  async function startCamera() {
+    const view = $('arView');
+    $('arCamBtn').hidden = true;
+    arHint('カメラを じゅんびちゅう…');
+    let stream = null, err = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      } catch (e) {
+        err = e;
+        // こまかい じょうけんが あわない カメラ むけに、じょうけん なしで もういちど
+        if (e.name === 'OverconstrainedError' || e.name === 'TypeError') {
+          try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true }); err = null; } catch (e2) { err = e2; }
+        }
+      }
+    }
+    if (!ar.open) { if (stream) stream.getTracks().forEach(t => t.stop()); return; }
+    if (!stream) {
+      view.classList.add('nocam');
+      $('arCamBtn').hidden = false;
+      arHint(camReason(err) + (err ? `\n（${err.name}）` : '') + '\nシールは もようの うえに はれるよ');
+      return;
+    }
+    view.classList.remove('nocam');
+    ar.stream = stream;
+    const v = $('arVideo');
+    v.srcObject = stream;
+    v.play().catch(() => {});
+    arHint('したの シールを タップして はってね', 4000);
+  }
+
   function openAR() {
-    // iPhone は かたむきセンサーに きょかが いる。ボタンを おした その ときに きく
+    // iPhone は かたむきセンサーにも きょかが いる。ボタンを おした その ときに きいて、
+    // そのあとで カメラを きく（2つの かくにんが かさならないように）
     let perm = Promise.resolve('granted');
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-      perm = DeviceOrientationEvent.requestPermission().catch(() => 'denied');
+      try { perm = DeviceOrientationEvent.requestPermission().catch(() => 'denied'); } catch { perm = Promise.resolve('denied'); }
     }
-    const cam = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
-      ? navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
-      : Promise.reject(new Error('no camera'));
     ar.open = true;
     ar.R = null;
     const view = $('arView');
     view.classList.remove('nocam');
     view.classList.add('show');
     $('arShot').hidden = true;
+    $('arCamBtn').hidden = true;
     arTray();
     arHint('カメラを じゅんびちゅう…');
-    perm.then(() => { if (ar.open) addEventListener('deviceorientation', onOrient); });
-    cam.then(stream => {
-      if (!ar.open) { stream.getTracks().forEach(t => t.stop()); return; }
-      ar.stream = stream;
-      const v = $('arVideo');
-      v.srcObject = stream;
-      v.play().catch(() => {});
-      arHint('したの シールを タップして はってね', 4000);
-    }).catch(() => {
+    perm.then(() => {
       if (!ar.open) return;
-      view.classList.add('nocam');
-      arHint('カメラが つかえないので、もようの うえに はるよ', 4000);
+      addEventListener('deviceorientation', onOrient);
+      startCamera();
     });
     cancelAnimationFrame(ar.raf);
     ar.raf = requestAnimationFrame(arFrame);
@@ -1687,6 +1721,7 @@
   }
   $('arBtn').addEventListener('click', openAR);
   $('arClose').addEventListener('click', closeAR);
+  $('arCamBtn').addEventListener('click', startCamera);
 
   // しゃしんを とる（カメラの えいぞう ＋ シールを 1まいの がぞうに する）
   let arShotFile = null;
