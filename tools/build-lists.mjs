@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+const IMAGE = /\.(png|jpe?g|jfif|gif|webp|avif|svg)$/i;
 
 for (const [folder, out] of [['stickers', 'stickers.json'], ['sprites', 'sprites.json']]) {
   const dir = join(root, folder);

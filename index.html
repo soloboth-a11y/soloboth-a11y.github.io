@@ -623,7 +623,7 @@
   // フォルダの 画像の 一覧を とってくる。
   // 1) GitHub Actions が作った 一覧ファイル（stickers.json など）があれば それを つかう
   // 2) なければ（ブランチから そのまま 公開しているとき）GitHub に フォルダの なかみを きく
-  const IMAGE_RE = /\.(png|jpe?g|gif|webp|avif|svg)$/i;
+  const IMAGE_RE = /\.(png|jpe?g|jfif|gif|webp|avif|svg)$/i;
   async function listImages(folder, jsonName) {
     try {
       const res = await fetch(`${folder}/${jsonName}`, { cache: 'no-cache' });
