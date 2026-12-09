@@ -342,11 +342,97 @@
   }
   @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -20px); } 12%, 80% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -20px); } }
   .reward-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  /* シールちょうの ボタンは、シールが おおくて スクロールしても いつも がめんの したに だす */
+  #bookOverlay .reward-actions {
+    position: sticky; z-index: 1;
+    /* ポップアップの まわりの すきまの ぶんだけ さげて、がめんの いちばん したに つける */
+    bottom: calc(-1 * max(16px, env(safe-area-inset-bottom, 0px)));
+    margin: 0 -20px -24px; padding: 4px 20px max(16px, env(safe-area-inset-bottom, 0px));
+    gap: 10px; background: var(--card); border-radius: 0 0 28px 28px;
+    box-shadow: 0 -10px 12px -10px var(--shadow);
+  }
+  #bookOverlay .reward-actions button { font-size: 18px; padding: 10px 20px; white-space: nowrap; }
   .secondary {
     font: inherit; font-size: 18px; font-weight: 800; color: var(--ink); background: var(--track);
     border: none; border-radius: 999px; padding: 12px 24px; box-shadow: 0 5px 0 var(--shadow);
     cursor: pointer; margin-top: 12px;
   }
+
+  /* ARシールちょう（カメラの えいぞうに シールを はる） */
+  #arView {
+    position: fixed; inset: 0; z-index: 20; display: none; overflow: hidden;
+    background: #000; color: #fff; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #arView.show { display: block; }
+  #arView.nocam { background: radial-gradient(circle at 30% 20%, #ffd9c2, #b9a7ff 60%, #6f5bd6); }
+  #arVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #arView.nocam #arVideo { display: none; }
+  #arLayer { position: absolute; inset: 0; }
+  .ar-sticker {
+    position: absolute; left: 0; top: 0; display: grid; place-items: center; cursor: grab;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); will-change: transform;
+  }
+  .ar-sticker img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  .ar-sticker .emo { line-height: 1; pointer-events: none; }
+  .ar-sticker.sel { outline: 3px dashed rgba(255, 255, 255, .9); outline-offset: 6px; border-radius: 14px; }
+  .ar-sticker.pop > * { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+  .ar-top {
+    position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; gap: 8px;
+    padding: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+    pointer-events: none;
+  }
+  .ar-top > * { pointer-events: auto; }
+  .ar-round {
+    font: inherit; font-size: 18px; font-weight: 800; color: #fff; background: rgba(0, 0, 0, .45);
+    border: 2px solid rgba(255, 255, 255, .6); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+    white-space: nowrap;
+  }
+  .ar-round[hidden] { display: none; }
+  .ar-hint {
+    position: absolute; left: 50%; top: calc(max(12px, env(safe-area-inset-top, 0px)) + 60px); transform: translateX(-50%);
+    background: rgba(0, 0, 0, .5); padding: 8px 16px; border-radius: 18px; font-weight: 700; font-size: 15px;
+    text-align: center; width: max-content; max-width: calc(100% - 32px); pointer-events: none; white-space: pre-line;
+  }
+  .ar-hint:empty { opacity: 0; }
+  .ar-bottom {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 24px 0 max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(0, 0, 0, .55));
+  }
+  .ar-actions { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 12px; }
+  .ar-shutter {
+    width: 72px; height: 72px; border-radius: 50%; border: 5px solid #fff; background: rgba(255, 255, 255, .35);
+    font-size: 28px; cursor: pointer; padding: 0;
+  }
+  .ar-shutter:active { transform: scale(.92); }
+  .ar-tray {
+    display: flex; gap: 8px; overflow-x: auto; touch-action: pan-x; scrollbar-width: none;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  }
+  .ar-tray::-webkit-scrollbar { display: none; }
+  .ar-tray button {
+    flex: 0 0 64px; height: 64px; border-radius: 16px; background: rgba(255, 255, 255, .88); border: none;
+    font-size: 38px; line-height: 1; display: grid; place-items: center; padding: 6px; cursor: pointer;
+  }
+  .ar-tray button:active { transform: scale(.9); }
+  .ar-tray button img { width: 100%; height: 100%; object-fit: contain; }
+  .ar-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  .ar-flash.go { animation: arflash .45s ease-out; }
+  @keyframes arflash { 0% { opacity: .9; } 100% { opacity: 0; } }
+  .ar-shot {
+    position: absolute; inset: 0; background: rgba(0, 0, 0, .85); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px; touch-action: auto;
+    padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px));
+  }
+  .ar-shot[hidden] { display: none; }
+  .ar-shot img { max-width: 100%; max-height: 68vh; border: 6px solid #fff; border-radius: 12px; animation: pop .5s ease-out; }
+  .ar-shot .sub { color: #ddd; font-size: 13px; }
+  .ar-shot img[hidden], .ar-shot .sub[hidden] { display: none; }
+  .ar-wait { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 48px 0; font-size: 22px; font-weight: 800; }
+  .ar-wait[hidden] { display: none; }
+  .ar-wait .ar-spin { font-size: 52px; line-height: 1; animation: arspin 1.4s ease-in-out infinite; }
+  @keyframes arspin { 0% { transform: rotate(0); } 50% { transform: rotate(180deg); } 100% { transform: rotate(360deg); } }
+  #arSave:disabled { opacity: .55; cursor: wait; transform: none; }
+  .ar-shot .ar-actions button { white-space: nowrap; margin-top: 0; }
 </style>
 </head>
 <body>
@@ -444,6 +530,7 @@
     <div class="book-summary" id="bookSummary"></div>
     <div class="book" id="book"></div>
     <div class="reward-actions">
+      <button class="primary" id="arBtn">📷 ARで あそぶ</button>
       <button class="primary" id="closeBook">とじる</button>
       <button class="secondary" id="bookTopBtn">🏠 トップに もどる</button>
     </div>
@@ -460,6 +547,35 @@
       <div class="login-error" id="loginError"></div>
       <button class="primary" id="loginBtn" type="submit">はじめる</button>
     </form>
+  </div>
+</div>
+
+<div id="arView" role="dialog" aria-label="ARシールちょう">
+  <video id="arVideo" playsinline muted autoplay></video>
+  <div id="arLayer"></div>
+  <div class="ar-flash" id="arFlash"></div>
+  <div class="ar-top">
+    <button class="ar-round" id="arClose">✕ おわる</button>
+    <button class="ar-round" id="arCamBtn" aria-label="カメラを つかう" hidden>📷 カメラ</button>
+    <button class="ar-round" id="arDelete" hidden>🗑 けす</button>
+  </div>
+  <div class="ar-hint" id="arHint" role="status"></div>
+  <div class="ar-bottom">
+    <div class="ar-actions"><button class="ar-shutter" id="arShutter" aria-label="しゃしんを とる">📸</button></div>
+    <div class="ar-tray" id="arTray"></div>
+  </div>
+  <div class="ar-shot" id="arShot" hidden>
+    <div class="ar-wait" id="arWait" role="status">
+      <span class="ar-spin" aria-hidden="true">⏳</span>
+      <span>ちょっとまってね…</span>
+      <span class="sub">しゃしんを つくっているよ</span>
+    </div>
+    <img id="arShotImg" alt="とった しゃしん" hidden>
+    <div class="sub" id="arShotNote" hidden>がぞうを ながおし しても ほぞん できるよ</div>
+    <div class="ar-actions">
+      <button class="primary" id="arSave">💾 ほぞん</button>
+      <button class="secondary" id="arShotBack">もどる</button>
+    </div>
   </div>
 </div>
 
@@ -1358,10 +1474,374 @@
       sum.appendChild(d);
     }
     $('bookTopBtn').hidden = !$('menu').hidden; // トップにいるときは いらない
+    $('arBtn').hidden = !stickers.length;        // シールが あるときだけ ARで あそべる
     $('bookOverlay').classList.add('show');
   }
   $('bookBtn').addEventListener('click', openBook);
   $('closeBook').addEventListener('click', () => $('bookOverlay').classList.remove('show'));
+
+  // ---------- ARシールちょう ----------
+  // カメラの えいぞうの うえに、あつめた シールを はって あそぶ。
+  // スマホの かたむき（ジャイロ）で むきを はかり、シールを「せかいの むき」で おぼえておくので、
+  // スマホを うごかしても シールは その ばしょに とまって みえる。センサーが ないときは がめんに くっつく。
+  const AR_FOV = 64 * Math.PI / 180;   // カメラの ながい ほうの みえる はんい（だいたい）
+  const AR_MAX = 40;                   // はれる シールの かず
+  const ar = { open: false, stream: null, raf: 0, R: null, items: [], sel: null, pointers: new Map(), g: null, hintTimer: 0 };
+  const IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+  const mul = (R, v) => [R[0]*v[0] + R[1]*v[1] + R[2]*v[2], R[3]*v[0] + R[4]*v[1] + R[5]*v[2], R[6]*v[0] + R[7]*v[1] + R[8]*v[2]];
+  const mulT = (R, v) => [R[0]*v[0] + R[3]*v[1] + R[6]*v[2], R[1]*v[0] + R[4]*v[1] + R[7]*v[2], R[2]*v[0] + R[5]*v[1] + R[8]*v[2]];
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+
+  // DeviceOrientation の alpha/beta/gamma → かいてん ぎょうれつ（スマホの むき → せかいの むき）
+  function rotMatrix(a, b, g) {
+    const k = Math.PI / 180; a *= k; b *= k; g *= k;
+    const cA = Math.cos(a), sA = Math.sin(a), cB = Math.cos(b), sB = Math.sin(b), cG = Math.cos(g), sG = Math.sin(g);
+    return [cA*cG - sA*sB*sG, -cB*sA, cG*sA*sB + cA*sG,
+            cG*sA + cA*sB*sG, cA*cB, sA*sG - cA*cG*sB,
+            -cB*sG, sB, cB*cG];
+  }
+  function onOrient(e) {
+    if (e.alpha == null || e.beta == null || e.gamma == null) return;
+    const R = rotMatrix(e.alpha, e.beta, e.gamma);
+    // センサーが はじめて とどいたら、それまでに はった シールを せかいの むきに なおす
+    if (!ar.R) for (const it of ar.items) { it.d = mul(R, it.d); it.u = mul(R, it.u); }
+    ar.R = R;
+  }
+  function arCam() { // がめんの おおきさ・まんなか・しょうてん きょり・がめんの むき
+    const W = innerWidth, H = innerHeight, v = $('arVideo');
+    const long = v.videoWidth ? Math.max(W / v.videoWidth, H / v.videoHeight) * Math.max(v.videoWidth, v.videoHeight) : Math.max(W, H);
+    const deg = screen.orientation ? screen.orientation.angle : (window.orientation || 0);
+    const th = deg * Math.PI / 180;
+    return { W, H, cx: W / 2, cy: H / 2, f: long / 2 / Math.tan(AR_FOV / 2), c: Math.cos(th), s: Math.sin(th) };
+  }
+  function project(d, C) {       // せかいの むき → がめんの ばしょ（うしろなら null）
+    const v = mulT(ar.R || IDENT, d);
+    if (v[2] > -0.2) return null;
+    const x = v[0]*C.c + v[1]*C.s, up = -v[0]*C.s + v[1]*C.c;
+    return [C.cx + C.f * x / -v[2], C.cy - C.f * up / -v[2]];
+  }
+  function unproject(x, y, C) {  // がめんの ばしょ → せかいの むき
+    const sx = (x - C.cx) / C.f, up = -(y - C.cy) / C.f;
+    return norm(mul(ar.R || IDENT, [sx*C.c - up*C.s, sx*C.s + up*C.c, -1]));
+  }
+  function upAt(d, C) {          // いまの がめんの「うえ」を、d に すいちょくな せかいの むきで
+    const u = mul(ar.R || IDENT, [-C.s, C.c, 0]), k = dot(u, d);
+    return norm([u[0] - k*d[0], u[1] - k*d[1], u[2] - k*d[2]]);
+  }
+  function placeOf(it, C) {      // シールの がめんの ばしょと かたむき
+    const p = project(it.d, C);
+    if (!p) return null;
+    const q = project(norm([it.d[0] + .05*it.u[0], it.d[1] + .05*it.u[1], it.d[2] + .05*it.u[2]]), C);
+    return { x: p[0], y: p[1], a: (q ? Math.atan2(q[0] - p[0], p[1] - q[1]) : 0) + it.rot };
+  }
+  function moveTo(it, x, y, C) { it.d = unproject(x, y, C); it.u = upAt(it.d, C); }
+
+  function arFrame() {
+    const C = arCam();
+    for (const it of ar.items) {
+      const L = it.L = placeOf(it, C);
+      if (!L) { it.el.style.visibility = 'hidden'; continue; }
+      it.el.style.visibility = '';
+      it.el.style.width = it.el.style.height = it.el.style.fontSize = it.size + 'px';
+      it.el.style.transform = `translate(${L.x - it.size / 2}px, ${L.y - it.size / 2}px) rotate(${L.a}rad)`;
+    }
+    ar.raf = requestAnimationFrame(arFrame);
+  }
+
+  function arHint(text, ms) {
+    clearTimeout(ar.hintTimer);
+    $('arHint').textContent = text;
+    if (ms) ar.hintTimer = setTimeout(() => { $('arHint').textContent = ''; }, ms);
+  }
+  function arSelect(it) {
+    if (ar.sel) ar.sel.el.classList.remove('sel');
+    ar.sel = it || null;
+    $('arDelete').hidden = !it;
+    if (!it) return;
+    it.el.classList.add('sel');
+    ar.items.splice(ar.items.indexOf(it), 1);   // いちばん てまえに
+    ar.items.push(it);
+    $('arLayer').appendChild(it.el);
+  }
+  function arAdd(s) {
+    if (ar.items.length >= AR_MAX) { arHint(`シールは ${AR_MAX}まいまで はれるよ`, 2500); return; }
+    const C = arCam();
+    const el = document.createElement('div');
+    el.className = 'ar-sticker pop';
+    const size = Math.round(Math.min(C.W, C.H) * .38);
+    if (s.startsWith('img:')) {
+      const img = document.createElement('img');
+      img.alt = '';
+      img.onload = () => { if (Math.max(img.naturalWidth, img.naturalHeight) <= 128) img.style.imageRendering = 'pixelated'; };
+      img.src = STICKER_DIR + encodeURIComponent(s.slice(4));
+      el.appendChild(img);
+    } else {
+      const e = document.createElement('span');
+      e.className = 'emo';
+      e.textContent = s;
+      e.style.fontSize = '0.8em';
+      el.appendChild(e);
+    }
+    const it = { s, el, size, rot: (Math.random() - .5) * .5, d: null, u: null, L: null };
+    const jitter = () => (Math.random() - .5) * Math.min(C.W, C.H) * .25;
+    moveTo(it, C.cx + jitter(), C.cy * .85 + jitter(), C);
+    ar.items.push(it);
+    $('arLayer').appendChild(el);
+    setTimeout(() => el.classList.remove('pop'), 600);
+    arSelect(it);
+    tone(880, 0, .08, 'triangle'); tone(1320, .07, .12, 'triangle');
+    arHint('ゆび1ぽんで うごかす\n2ほんで おおきさ・むきを かえる', 3500);
+  }
+
+  // ゆびで うごかす（1ぽん）・おおきさと かたむきを かえる（2ほん）
+  function arGestureStart() {
+    ar.g = null;
+    const it = ar.sel, pts = [...ar.pointers.values()];
+    if (!it || !it.L || !pts.length) return;
+    const C = arCam();
+    it.rot = it.L.a; it.u = upAt(it.d, C);   // いまの みためを きじゅんに しなおす
+    const m = mid(pts);
+    ar.g = { it, x: it.L.x, y: it.L.y, mx: m.x, my: m.y, size: it.size, rot: it.rot,
+             dist: pts.length > 1 ? m.dist : 0, ang: pts.length > 1 ? m.ang : 0 };
+  }
+  function mid(pts) {
+    const [a, b] = pts;
+    if (!b) return { x: a.x, y: a.y };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, dist: Math.hypot(b.x - a.x, b.y - a.y), ang: Math.atan2(b.y - a.y, b.x - a.x) };
+  }
+  const layer = $('arLayer');
+  layer.addEventListener('pointerdown', e => {
+    ar.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { layer.setPointerCapture(e.pointerId); } catch {}
+    if (ar.pointers.size === 1) {
+      const hit = e.target.closest('.ar-sticker');
+      arSelect(hit ? ar.items.find(i => i.el === hit) : null);
+    }
+    arGestureStart();
+  });
+  layer.addEventListener('pointermove', e => {
+    if (!ar.pointers.has(e.pointerId)) return;
+    ar.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const g = ar.g;
+    if (!g) return;
+    const m = mid([...ar.pointers.values()]), C = arCam();
+    if (g.dist && m.dist) {
+      g.it.size = Math.max(48, Math.min(Math.max(C.W, C.H) * 1.2, g.size * m.dist / g.dist));
+      g.it.rot = g.rot + m.ang - g.ang;
+    }
+    moveTo(g.it, g.x + m.x - g.mx, g.y + m.y - g.my, C);
+  });
+  const arPointerEnd = e => {
+    if (!ar.pointers.delete(e.pointerId)) return;
+    arGestureStart();
+  };
+  layer.addEventListener('pointerup', arPointerEnd);
+  layer.addEventListener('pointercancel', arPointerEnd);
+
+  $('arDelete').addEventListener('click', () => {
+    const it = ar.sel;
+    if (!it) return;
+    arSelect(null);
+    ar.items.splice(ar.items.indexOf(it), 1);
+    it.el.remove();
+    tone(440, 0, .1, 'square', .08);
+  });
+
+  function arTray() {
+    const tray = $('arTray');
+    tray.innerHTML = '';
+    for (const s of [...new Set(stickers)].reverse()) {   // あたらしく もらった じゅん
+      const b = document.createElement('button');
+      b.setAttribute('aria-label', 'この シールを はる');
+      showSticker(b, s);
+      b.addEventListener('click', () => arAdd(s));
+      tray.appendChild(b);
+    }
+    tray.scrollLeft = 0;
+  }
+
+  // カメラを ひらく。つかえないときは その りゆうを がめんに だす
+  function camReason(e) {
+    const ua = navigator.userAgent;
+    if (!window.isSecureContext) return 'https:// の ページで ひらいてね';
+    if (/Line\/|Instagram|FBAN|FBAV|Twitter|KAKAOTALK|YJApp/i.test(ua)) return 'アプリの なかの ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
+    if (!e) return 'この ブラウザでは カメラが つかえないよ。Safari か Chrome で ひらいてね';
+    if (e.name === 'NotAllowedError' || e.name === 'SecurityError') {
+      // ホームがめんに おいた アプリや、スマホの せっていで とめられているときは、スマホの せっていで なおす
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (ios) return 'カメラが ゆるされていないよ。\niPhoneの「せってい」→「アプリ」→「Safari」→「カメラ」を「確認」か「許可」に してね。\nスクリーンタイムで カメラが とめられていないかも みてね';
+      if (/Android/.test(ua)) return 'カメラが ゆるされていないよ。\nChromeの「︙」→「せってい」→「サイトの せってい」→「カメラ」で この サイトを ゆるしてね。\nスマホの「せってい」→「アプリ」→「Chrome」→「権限」で カメラも ゆるしてね';
+      return 'カメラが ゆるされていないよ。せっていで この サイトの カメラを「きょか」に してね';
+    }
+    if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return 'カメラが みつからないよ';
+    if (e.name === 'NotReadableError' || e.name === 'AbortError') return 'ほかの アプリが カメラを つかっているかも。とじてから もういちど おしてね';
+    return 'カメラが つかえなかったよ';
+  }
+  async function startCamera() {
+    const view = $('arView');
+    $('arCamBtn').hidden = true;
+    arHint('カメラを じゅんびちゅう…');
+    let stream = null, err = null;
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      } catch (e) {
+        err = e;
+        // こまかい じょうけんが あわない カメラ むけに、じょうけん なしで もういちど
+        if (e.name === 'OverconstrainedError' || e.name === 'TypeError') {
+          try { stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true }); err = null; } catch (e2) { err = e2; }
+        }
+      }
+    }
+    if (!ar.open) { if (stream) stream.getTracks().forEach(t => t.stop()); return; }
+    if (!stream) {
+      view.classList.add('nocam');
+      $('arCamBtn').hidden = false;
+      arHint(camReason(err) + (err ? `\n（${err.name}）` : '') + '\nシールは もようの うえに はれるよ');
+      return;
+    }
+    view.classList.remove('nocam');
+    ar.stream = stream;
+    const v = $('arVideo');
+    v.srcObject = stream;
+    v.play().catch(() => {});
+    arHint('したの シールを タップして はってね', 4000);
+  }
+
+  function openAR() {
+    // iPhone は かたむきセンサーにも きょかが いる。ボタンを おした その ときに きいて、
+    // そのあとで カメラを きく（2つの かくにんが かさならないように）
+    let perm = Promise.resolve('granted');
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      try { perm = DeviceOrientationEvent.requestPermission().catch(() => 'denied'); } catch { perm = Promise.resolve('denied'); }
+    }
+    ar.open = true;
+    ar.R = null;
+    const view = $('arView');
+    view.classList.remove('nocam');
+    view.classList.add('show');
+    $('arShot').hidden = true;
+    $('arCamBtn').hidden = true;
+    arTray();
+    arHint('カメラを じゅんびちゅう…');
+    perm.then(() => {
+      if (!ar.open) return;
+      addEventListener('deviceorientation', onOrient);
+      startCamera();
+    });
+    cancelAnimationFrame(ar.raf);
+    ar.raf = requestAnimationFrame(arFrame);
+  }
+  function closeAR() {
+    ar.open = false;
+    cancelAnimationFrame(ar.raf);
+    removeEventListener('deviceorientation', onOrient);
+    if (ar.stream) ar.stream.getTracks().forEach(t => t.stop());
+    ar.stream = null;
+    $('arVideo').srcObject = null;
+    arSelect(null);
+    for (const it of ar.items) it.el.remove();
+    ar.items = [];
+    ar.pointers.clear();
+    ar.g = null;
+    arHint('');
+    $('arView').classList.remove('show');
+  }
+  $('arBtn').addEventListener('click', openAR);
+  $('arClose').addEventListener('click', closeAR);
+  $('arCamBtn').addEventListener('click', startCamera);
+
+  // しゃしんを とる（カメラの えいぞう ＋ シールを 1まいの がぞうに する）
+  let arShotFile = null, arShotId = 0;
+  // しゃしんの がめんを「ちょっとまってね」と「ほぞん できる」で きりかえる
+  function arShotState(ready) {
+    $('arWait').hidden = ready;
+    $('arShotImg').hidden = !ready;
+    $('arShotNote').hidden = !ready;
+    $('arSave').disabled = !ready;
+    $('arSave').textContent = ready ? '💾 ほぞん' : '⏳ まってね';
+  }
+  $('arShutter').addEventListener('click', () => {
+    if (!$('arShot').hidden) return;   // しゃしんを つくっている あいだは おせない
+    const id = ++arShotId;
+    arShotFile = null;
+    const flash = $('arFlash');
+    flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
+    tone(1200, 0, .05, 'square', .1); tone(700, .06, .08, 'square', .08);
+    // さきに「ちょっとまってね」を がめんに だしてから、しゃしんを つくる
+    const C = arCam(), v = $('arVideo');
+    let frame = null;   // シャッターを おした ときの カメラの えいぞうを とっておく
+    if (ar.stream && v.videoWidth) {
+      frame = document.createElement('canvas');
+      frame.width = v.videoWidth; frame.height = v.videoHeight;
+      frame.getContext('2d').drawImage(v, 0, 0);
+    }
+    const items = ar.items.filter(it => it.L).map(it => ({ it, L: { ...it.L }, size: it.size }));
+    arShotState(false);
+    $('arShot').hidden = false;
+    requestAnimationFrame(() => setTimeout(() => arMakePhoto(id, C, frame, items), 30));
+  });
+  function arMakePhoto(id, C, frame, items) {
+    if (id !== arShotId || $('arShot').hidden) return;   // とちゅうで「もどる」を おした
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(C.W * dpr); cv.height = Math.round(C.H * dpr);
+    const g = cv.getContext('2d');
+    g.scale(dpr, dpr);
+    if (frame) {
+      const k = Math.max(C.W / frame.width, C.H / frame.height), w = frame.width * k, h = frame.height * k;
+      g.drawImage(frame, (C.W - w) / 2, (C.H - h) / 2, w, h);
+    } else {
+      const grad = g.createRadialGradient(C.W * .3, C.H * .2, 0, C.W * .3, C.H * .2, Math.max(C.W, C.H));
+      grad.addColorStop(0, '#ffd9c2'); grad.addColorStop(.6, '#b9a7ff'); grad.addColorStop(1, '#6f5bd6');
+      g.fillStyle = grad; g.fillRect(0, 0, C.W, C.H);
+    }
+    for (const { it, L, size } of items) {
+      g.save();
+      g.translate(L.x, L.y); g.rotate(L.a);
+      g.shadowColor = 'rgba(0, 0, 0, .35)'; g.shadowBlur = 12; g.shadowOffsetY = 6;
+      const img = it.el.querySelector('img');
+      if (img) {
+        if (img.naturalWidth) {
+          const k = Math.min(size / img.naturalWidth, size / img.naturalHeight);
+          g.imageSmoothingEnabled = img.style.imageRendering !== 'pixelated';
+          g.drawImage(img, -img.naturalWidth * k / 2, -img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k);
+        }
+      } else {
+        g.font = `${size * .8}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(it.s, 0, 0);
+      }
+      g.restore();
+    }
+    cv.toBlob(blob => {
+      if (id !== arShotId || $('arShot').hidden) return;
+      if (!blob) { $('arShot').hidden = true; arHint('しゃしんが つくれなかったよ。もういちど おしてね', 3000); return; }
+      const t = new Date(), p = n => String(n).padStart(2, '0');
+      arShotFile = new File([blob], `シール-${t.getFullYear()}${p(t.getMonth() + 1)}${p(t.getDate())}-${p(t.getHours())}${p(t.getMinutes())}${p(t.getSeconds())}.jpg`, { type: 'image/jpeg' });
+      const img = $('arShotImg');
+      if (img.src) URL.revokeObjectURL(img.src);
+      // がぞうが ひょうじ できたら「ほぞん」を おせるように する
+      img.onload = img.onerror = () => { if (id === arShotId) arShotState(true); };
+      img.src = URL.createObjectURL(blob);
+    }, 'image/jpeg', .92);
+  }
+  $('arSave').addEventListener('click', async () => {
+    const btn = $('arSave');
+    if (!arShotFile || btn.disabled) return;
+    if (navigator.canShare && navigator.canShare({ files: [arShotFile] })) {
+      btn.disabled = true; btn.textContent = '⏳ まってね';   // ほぞんの がめんが でるまで
+      try { await navigator.share({ files: [arShotFile] }); return; }
+      catch (e) { if (e.name === 'AbortError') return; }
+      finally { btn.disabled = false; btn.textContent = '💾 ほぞん'; }
+    }
+    const a = document.createElement('a');
+    a.href = $('arShotImg').src;
+    a.download = arShotFile.name;
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('arShotBack').addEventListener('click', () => { arShotId++; $('arShot').hidden = true; });
 
   // ---------- ログインと クラウド ほぞん（Firebase Firestore） ----------
   // データは Firestore の users/{なまえ} に ほぞんする。ブラウザにも コピーを おいておき、
