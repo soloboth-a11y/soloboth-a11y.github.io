@@ -310,6 +310,28 @@
   .gacha-hint { font-size: 17px; font-weight: 800; min-height: 1.4em; margin-top: 4px; }
   .gacha-hint.rare { color: var(--accent); }
 
+  /* シールを おおきく みる */
+  [data-zoom] { cursor: zoom-in; }
+  .zoom {
+    position: fixed; inset: 0; z-index: 25; background: var(--scrim);
+    display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    padding: 16px; cursor: zoom-out; -webkit-tap-highlight-color: transparent;
+  }
+  .zoom.show { display: flex; }
+  .zoom-card {
+    background: var(--card); border-radius: 32px; padding: 20px; text-align: center;
+    animation: pop .45s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  .zoom-sticker {
+    --z: min(78vw, 58vh, 420px);
+    width: var(--z); height: var(--z); position: relative;
+    display: grid; place-items: center; font-size: calc(var(--z) * .78); line-height: 1;
+  }
+  .zoom-sticker img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .zoom-info { font-size: 20px; font-weight: 800; margin-top: 10px; min-height: 1.3em; }
+  .zoom-info .stars { display: block; color: var(--accent); letter-spacing: 2px; }
+  .zoom-close { background: var(--card); color: var(--ink); font-weight: 800; font-size: 16px; padding: 6px 18px; border-radius: 999px; }
+
   @keyframes wiggle { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-6deg); } 20% { transform: rotate(6deg); } 30% { transform: rotate(0); } }
 
   /* login */
@@ -535,6 +557,14 @@
       <button class="secondary" id="bookTopBtn">🏠 トップに もどる</button>
     </div>
   </div>
+</div>
+
+<div class="zoom" id="zoomOverlay" role="dialog" aria-modal="true" aria-label="シールを おおきく みる">
+  <div class="zoom-card">
+    <div class="zoom-sticker" id="zoomSticker"></div>
+    <div class="zoom-info" id="zoomInfo"></div>
+  </div>
+  <div class="zoom-close">タップで とじる</div>
 </div>
 
 <div class="overlay" id="loginOverlay">
@@ -1129,6 +1159,7 @@
       d.className = 'sticker-big';
       d.style.animationDelay = i * 0.25 + 's';
       showSticker(d, s);
+      zoomable(d, s);
       box.appendChild(d);
     });
     $('rewardTitle').textContent = title;
@@ -1186,6 +1217,8 @@
     knob.classList.add('hint');
     cap.hidden = true;
     cap.className = 'capsule';
+    cap.setAttribute('aria-label', 'カプセル。タップして あけてね');
+    delete cap.dataset.zoom;
     $('gachaPrize').innerHTML = '';
     $('gachaCount').textContent = `${gacha.index + 1}まいめ ／ ${gacha.queue.length}まい`;
     $('gachaHint').textContent = '↻ ハンドルを くるっと まわしてね';
@@ -1251,17 +1284,56 @@
   });
 
   $('gachaCap').addEventListener('click', () => {
-    if (!gacha.dispensed || gacha.opened) return;
+    if (gacha.opened) return openZoom(gacha.queue[gacha.index]);   // あけたあとは タップで おおきく
+    if (!gacha.dispensed) return;
     gacha.opened = true;
     const cap = $('gachaCap');
     cap.classList.remove('ready', 'drop');
     cap.classList.add('open');
     sfx.good();
     const last = gacha.index >= gacha.queue.length - 1;
-    $('gachaHint').textContent = cap.classList.contains('gold') ? '✨ レアな シール！' : 'やったね！';
+    $('gachaHint').textContent = (cap.classList.contains('gold') ? '✨ レアな シール！' : 'やったね！') + ' タップで おおきく なるよ';
+    cap.setAttribute('aria-label', 'シール。タップで おおきく みる');
+    cap.dataset.zoom = '';
     $('gachaNext').textContent = last ? 'シールを みる' : 'つぎの ガチャ';
     setTimeout(() => { $('gachaNext').hidden = false; }, 500);
   });
+
+  // ---------- シールを おおきく みる ----------
+  function zoomable(el, s) {
+    el.dataset.zoom = '';
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'シールを おおきく みる');
+    el.addEventListener('click', () => openZoom(s));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(s); } });
+  }
+  let zoomBack = null;
+  function openZoom(s) {
+    zoomBack = document.activeElement;
+    showSticker($('zoomSticker'), s);
+    const r = rarityOf(s), have = stickers.filter(x => x === s).length;
+    const info = $('zoomInfo');
+    info.innerHTML = '';
+    if (r > 1) {
+      const st = document.createElement('span');
+      st.className = 'stars';
+      st.textContent = '★'.repeat(Math.min(r, 5)) + ' レア';
+      info.append(st);
+    }
+    if (have) { const n = document.createElement('div'); n.textContent = `${have}まい もってるよ`; info.append(n); }
+    const z = $('zoomOverlay');
+    z.classList.remove('show'); void z.offsetWidth;   // まいかい ポンと でる
+    z.classList.add('show');
+    z.tabIndex = -1; z.focus();
+    tone(660, 0, .08, 'triangle', .12);
+  }
+  function closeZoom() {
+    $('zoomOverlay').classList.remove('show');
+    if (zoomBack && zoomBack.focus) zoomBack.focus();
+  }
+  $('zoomOverlay').addEventListener('click', closeZoom);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('zoomOverlay').classList.contains('show')) closeZoom(); });
 
   $('gachaNext').addEventListener('click', () => {
     gacha.index++;
@@ -1449,7 +1521,7 @@
     const total = Math.max(STICKERS.length, Math.ceil(stickers.length / 5) * 5);
     for (let i = 0; i < total; i++) {
       const d = document.createElement('div');
-      if (i < stickers.length) showSticker(d, stickers[i]);
+      if (i < stickers.length) { showSticker(d, stickers[i]); zoomable(d, stickers[i]); }
       else { d.className = 'empty'; d.textContent = '・'; }
       book.appendChild(d);
     }
