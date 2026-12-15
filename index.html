@@ -310,6 +310,66 @@
   .gacha-hint { font-size: 17px; font-weight: 800; min-height: 1.4em; margin-top: 4px; }
   .gacha-hint.rare { color: var(--accent); }
 
+  /* シールこうかん */
+  .trade-panel [hidden] { display: none !important; }
+  .trade-start { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 4px; }
+  .trade-big {
+    font: inherit; font-size: 18px; font-weight: 800; color: var(--ink); background: var(--track);
+    border: none; border-radius: 22px; padding: 16px 6px; box-shadow: 0 5px 0 var(--shadow); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+  }
+  .trade-big .ic { font-size: 40px; line-height: 1; }
+  .trade-big small { font-size: 12px; color: var(--sub); font-weight: 700; }
+  .trade-big:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--shadow); }
+  .trade-big:disabled { opacity: .45; cursor: default; transform: none; }
+  .trade-left { font-weight: 800; color: var(--good); }
+  .trade-left.none { color: var(--bad); }
+  .trade-h3 { font-size: 16px; margin: 18px 0 6px; color: var(--sub); }
+  .trade-history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; text-align: left; }
+  .trade-history li { display: flex; align-items: center; gap: 6px; background: var(--bg); border-radius: 14px; padding: 6px 10px; }
+  .trade-history .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .trade-history .day { color: var(--sub); font-size: 12px; }
+  .mini { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; font-size: 27px; line-height: 1; flex-shrink: 0; }
+  .mini img, .trade-st img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .trade-code { font-size: 60px; font-weight: 900; letter-spacing: .15em; color: var(--accent); margin: 4px 0; font-variant-numeric: tabular-nums; }
+  .trade-entry { display: flex; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+  .trade-entry span {
+    width: 54px; height: 66px; border-radius: 14px; border: 3px solid var(--shadow); background: var(--bg);
+    display: grid; place-items: center; font-size: 38px; font-weight: 900;
+  }
+  .trade-entry span.cur { border-color: var(--accent); }
+  .trade-keys { display: grid; grid-template-columns: repeat(3, 76px); justify-content: center; gap: 10px; margin-top: 6px; }
+  .trade-keys button {
+    font: inherit; font-size: 28px; font-weight: 800; height: 60px; border: none; border-radius: 18px;
+    background: var(--track); color: var(--ink); box-shadow: 0 4px 0 var(--shadow); cursor: pointer;
+  }
+  .trade-keys button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+  .trade-keys button.ok { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 0 var(--accent-dark); font-size: 20px; }
+  .trade-keys button:disabled { opacity: .4; }
+  .trade-wait { font-weight: 800; color: var(--sub); min-height: 1.4em; margin: 10px 0; }
+  .trade-wait.hot { color: var(--accent); }
+  .trade-wait .dot { display: inline-block; animation: bob 1s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .trade-deal { display: flex; align-items: stretch; justify-content: center; gap: 6px; margin: 12px 0 4px; }
+  .trade-card { flex: 1; max-width: 160px; background: var(--bg); border-radius: 20px; padding: 10px 6px; }
+  .trade-card .who { font-size: 14px; font-weight: 800; color: var(--sub); overflow-wrap: anywhere; }
+  .trade-card .rare { font-size: 13px; font-weight: 800; color: var(--accent); min-height: 1.3em; }
+  .trade-card .ok { font-size: 14px; font-weight: 800; color: var(--good); min-height: 1.3em; }
+  .trade-st { position: relative; width: 100px; height: 100px; margin: 6px auto; display: grid; place-items: center; font-size: 76px; line-height: 1; }
+  .trade-arrow { align-self: center; font-size: 30px; font-weight: 900; color: var(--accent); }
+  .trade-other { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; background: var(--bg); border-radius: 16px; padding: 6px 10px; margin-top: 8px; }
+  .trade-other .mini { width: 52px; height: 52px; font-size: 42px; }
+  .book.trade-pick { grid-template-columns: repeat(4, 1fr); }
+  .book.trade-pick div { cursor: pointer; }
+  .book.trade-pick div:active { transform: scale(.94); }
+  .trade-pick .cnt { position: absolute; right: 5px; bottom: 2px; font-size: 13px; font-weight: 800; color: var(--sub); z-index: 1; }
+  .trade-swap { position: relative; display: flex; justify-content: center; gap: 30px; margin: 18px 0 6px; height: 150px; align-items: center; }
+  .trade-swap .give { animation: give 1.2s ease-in both; }
+  .trade-swap .come { animation: come 1.2s cubic-bezier(.3, 1.4, .5, 1) both; }
+  @keyframes give { 0% { transform: none; opacity: 1; } 100% { transform: translate(120px, -60px) rotate(25deg) scale(.4); opacity: 0; } }
+  @keyframes come { 0% { transform: none; } 45% { transform: translate(-30px, -40px) scale(1.1); } 100% { transform: translateX(-65px) scale(1.4); } }
+  .trade-msg { font-size: 20px; font-weight: 800; margin: 16px 0 4px; white-space: pre-line; }
+
   /* シールを おおきく みる */
   [data-zoom] { cursor: zoom-in; }
   .zoom {
@@ -553,9 +613,87 @@
     <div class="book" id="book"></div>
     <div class="reward-actions">
       <button class="primary" id="arBtn">📷 ARで あそぶ</button>
+      <button class="primary" id="tradeBtn">🤝 こうかん</button>
       <button class="primary" id="closeBook">とじる</button>
       <button class="secondary" id="bookTopBtn">🏠 トップに もどる</button>
     </div>
+  </div>
+</div>
+
+<div class="overlay" id="tradeOverlay">
+  <div class="panel trade-panel" role="dialog" aria-label="シールこうかん">
+    <h2>🤝 シールこうかん</h2>
+
+    <section data-view="home">
+      <div class="sub">ちかくに いる おともだちと、シールを 1まいずつ とりかえっこ しよう</div>
+      <div class="trade-left" id="tradeLeft"></div>
+      <div class="trade-start">
+        <button class="trade-big" id="tradeHost"><span class="ic">🎁</span>コードを つくる<small>さきに シールを えらぶよ</small></button>
+        <button class="trade-big" id="tradeJoin"><span class="ic">🔢</span>コードを いれる<small>あいての ばんごうで はいるよ</small></button>
+      </div>
+      <h3 class="trade-h3" id="tradeHistTitle">こうかん きろく</h3>
+      <ul class="trade-history" id="tradeHistory"></ul>
+      <button class="primary" id="tradeClose">とじる</button>
+    </section>
+
+    <section data-view="pick" hidden>
+      <div class="trade-other" id="tradePickOther" hidden></div>
+      <div class="sub" style="margin-top:10px">あげる シールを 1まい えらんでね</div>
+      <div class="book trade-pick" id="tradePickGrid"></div>
+      <div class="trade-wait" id="tradePickWait"></div>
+      <button class="secondary" data-cancel>やめる</button>
+    </section>
+
+    <section data-view="code" hidden>
+      <div class="sub">この ばんごうを あいてに おしえてね</div>
+      <div class="trade-code" id="tradeCode"></div>
+      <div class="trade-other"><span class="mini" id="tradeCodeSticker"></span>を あげるよ</div>
+      <div class="trade-wait" id="tradeCodeWait"></div>
+      <button class="secondary" data-cancel>やめる</button>
+    </section>
+
+    <section data-view="enter" hidden>
+      <div class="sub">あいての ばんごうを いれてね</div>
+      <div class="trade-entry" id="tradeEntry" aria-live="polite"></div>
+      <div class="login-error" id="tradeEntryError"></div>
+      <div class="trade-keys" id="tradeKeys"></div>
+      <button class="secondary" data-cancel>やめる</button>
+    </section>
+
+    <section data-view="deal" hidden>
+      <div class="trade-deal">
+        <div class="trade-card">
+          <div class="who">あげる</div>
+          <div class="trade-st" id="dealMine"></div>
+          <div class="rare" id="dealMineRare"></div>
+          <div class="ok" id="dealMineOk"></div>
+        </div>
+        <div class="trade-arrow" aria-hidden="true">⇄</div>
+        <div class="trade-card">
+          <div class="who" id="dealTheirsWho"></div>
+          <div class="trade-st" id="dealTheirs"></div>
+          <div class="rare" id="dealTheirsRare"></div>
+          <div class="ok" id="dealTheirsOk"></div>
+        </div>
+      </div>
+      <div class="trade-wait" id="dealStatus"></div>
+      <div class="reward-actions">
+        <button class="primary" id="dealOk">🤝 こうかんする！</button>
+        <button class="secondary" data-cancel>やめる</button>
+      </div>
+    </section>
+
+    <section data-view="done" hidden>
+      <div class="trade-swap"><div class="trade-st give" id="doneGive"></div><div class="trade-st come" id="doneGot"></div></div>
+      <div class="trade-msg" id="doneMsg"></div>
+      <div class="sub">シールを タップすると おおきく なるよ</div>
+      <button class="primary" id="tradeDoneBtn">📒 シールちょうへ</button>
+    </section>
+
+    <section data-view="msg" hidden>
+      <div class="trade-msg" id="tradeMsg"></div>
+      <button class="primary" id="tradeMsgBack">もどる</button>
+    </section>
   </div>
 </div>
 
@@ -1322,6 +1460,8 @@
       info.append(st);
     }
     if (have) { const n = document.createElement('div'); n.textContent = `${have}まい もってるよ`; info.append(n); }
+    const from = have && tradeData().history.find(h => h.got === s);
+    if (from) { const n = document.createElement('div'); n.className = 'sub'; n.textContent = `🤝 ${from.with}から もらったよ`; info.append(n); }
     const z = $('zoomOverlay');
     z.classList.remove('show'); void z.offsetWidth;   // まいかい ポンと でる
     z.classList.add('show');
@@ -1536,17 +1676,20 @@
     rows.push(['📅', 'ボーナス', bonusTotal]);
     const counted = rows.reduce((a, r) => a + r[2], 0);
     if (stickers.length > counted) rows.push(['📦', 'まえから', stickers.length - counted]);
-    if (stickers.length) for (const [icon, label, n] of rows) {
+    const unit = rows.map(() => 'まい');
+    if (tradeData().total) { rows.push(['🤝', 'こうかん', tradeData().total]); unit.push('かい'); }  // まいすうは かわらないので かぞえない
+    if (stickers.length) for (const [j, [icon, label, n]] of rows.entries()) {
       const d = document.createElement('div');
       d.className = 'item';
       d.innerHTML = '<span class="icon"></span><span></span><b></b>';
       d.children[0].textContent = icon;
       d.children[1].textContent = label;
-      d.children[2].textContent = `${n}まい`;
+      d.children[2].textContent = `${n}${unit[j]}`;
       sum.appendChild(d);
     }
     $('bookTopBtn').hidden = !$('menu').hidden; // トップにいるときは いらない
     $('arBtn').hidden = !stickers.length;        // シールが あるときだけ ARで あそべる
+    $('tradeBtn').hidden = !stickers.length || !user;
     $('bookOverlay').classList.add('show');
   }
   $('bookBtn').addEventListener('click', openBook);
@@ -1915,13 +2058,456 @@
   });
   $('arShotBack').addEventListener('click', () => { arShotId++; $('arShot').hidden = true; });
 
+  // ---------- シールこうかん ----------
+  // ちかくに いる 2人が、それぞれの スマホで シールを 1まいずつ とりかえる。
+  // Firestore の trades/{4けたの コード} を 2人で かきかえながら すすめる。
+  //   A（コードを つくる ひと）: シールを えらぶ → コードが でる → あいてを まつ
+  //   B（コードを いれる ひと）: コードを いれる → A の シールを みて じぶんの シールを えらぶ
+  //   2人とも「こうかんする！」を おしたら、それぞれが じぶんの データを かきかえる
+  const TRADE_KEY = 'make10.trade';           // { days: {'YYYY-MM-DD': かい}, total, history: [...], applied: [id...] }
+  const TRADE_PENDING = 'make10.tradePending'; // とちゅうの こうかん { code, id, role }
+  const TRADE_LIMIT = 5;                       // 1日に こうかん できる かいすう
+  const TRADE_WAIT_MS = 10 * 60 * 1000;        // コードが つかえる じかん
+  let trade = load(TRADE_KEY, {});
+  function tradeData() {
+    if (!trade || typeof trade !== 'object') trade = {};
+    trade.days = trade.days || {}; trade.total = trade.total || 0;
+    trade.history = trade.history || []; trade.applied = trade.applied || [];
+    return trade;
+  }
+  const tradesToday = () => tradeData().days[dayKey(new Date())] || 0;
+
+  const tr = { role: null, code: null, id: null, doc: null, mine: null, timer: 0, busy: false, finishing: false, expires: 0, entry: '' };
+  const other = t => tr.role === 'a' ? t.b : t.a;
+  const theirSticker = t => tr.role === 'a' ? t.bSticker : t.aSticker;
+  const mySticker = t => tr.role === 'a' ? t.aSticker : t.bSticker;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
+  // --- Firestore（trades） ---
+  const fsDocs = () => `https://firestore.googleapis.com/v1/projects/${FIREBASE.projectId}/databases/(default)/documents`;
+  async function tradeGet(code) {
+    const res = await fetch(`${fsDocs()}/trades/${code}?key=${FIREBASE.apiKey}`, { cache: 'no-store' });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('trade get ' + res.status);
+    const doc = await res.json();
+    const t = fromFs({ mapValue: { fields: doc.fields || {} } });
+    t.updateTime = doc.updateTime;
+    return t;
+  }
+  // かきこむ。pre で「よんだ ときの まま」の ときだけ かく（ほかの ひとが さきに かいていたら 'conflict'）。
+  // ルールで だめなときは 'denied'。うまく いったら あたらしい updateTime
+  async function tradeWrite(code, fields, { pre, mask = true, created = false } = {}) {
+    const w = { update: { name: `projects/${FIREBASE.projectId}/databases/(default)/documents/trades/${code}`, fields: toFs(fields).mapValue.fields } };
+    if (mask) w.updateMask = { fieldPaths: Object.keys(fields) };
+    if (created) w.updateTransforms = [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }];
+    if (pre) w.currentDocument = pre;
+    const res = await fetch(`${fsDocs()}:commit?key=${FIREBASE.apiKey}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ writes: [w] }),
+    });
+    if (res.ok) { const j = await res.json(); return (j.writeResults && j.writeResults[0] && j.writeResults[0].updateTime) || j.commitTime; }
+    if (res.status === 403) return 'denied';
+    if (res.status === 400 || res.status === 409 || res.status === 404) return 'conflict';
+    throw new Error('trade write ' + res.status);
+  }
+  // いまの ドキュメントに たいして かく。ぶつかったら よみなおして check() が ok なら もういちど
+  async function tradeUpdate(fields, check = () => true) {
+    for (let i = 0; i < 5; i++) {
+      const r = await tradeWrite(tr.code, fields, { pre: { updateTime: tr.doc.updateTime } });
+      if (r !== 'conflict') {
+        if (r !== 'denied') { Object.assign(tr.doc, fields); tr.doc.updateTime = r; }
+        return r;
+      }
+      const t = await tradeGet(tr.code);
+      if (!t || t.id !== tr.id) return 'gone';
+      tr.doc = t;
+      if (!check(t)) return 'changed';
+    }
+    return 'conflict';
+  }
+
+  // --- がめん ---
+  function tradeView(name) {
+    for (const sec of $('tradeOverlay').querySelectorAll('section')) sec.hidden = sec.dataset.view !== name;
+    tr.view = name;
+    $('tradeOverlay').scrollTop = 0;
+  }
+  function miniSticker(s, cls = 'mini') {
+    const el = document.createElement('span');
+    el.className = cls;
+    showSticker(el, s);
+    return el;
+  }
+  function tradeMsg(text) {
+    stopTradePoll();
+    $('tradeMsg').textContent = text;
+    tradeView('msg');
+  }
+  function renderTradeHome() {
+    const left = TRADE_LIMIT - tradesToday();
+    $('tradeLeft').textContent = left > 0 ? `きょうは あと ${left}かい こうかん できるよ` : 'きょうは もう 5かい こうかん したよ。また あしたね！';
+    $('tradeLeft').className = 'trade-left' + (left > 0 ? '' : ' none');
+    $('tradeHost').disabled = $('tradeJoin').disabled = left <= 0 || !stickers.length;
+    const list = $('tradeHistory');
+    list.innerHTML = '';
+    for (const h of tradeData().history) {
+      const li = document.createElement('li');
+      const who = document.createElement('span');
+      who.className = 'who';
+      who.textContent = h.with;
+      const day = document.createElement('span');
+      day.className = 'day';
+      day.textContent = h.at ? h.at.slice(5).replace('-', '/') : '';
+      const arrow = document.createElement('span');
+      arrow.textContent = '→';
+      li.append(day, who, miniSticker(h.gave), arrow, miniSticker(h.got));
+      li.setAttribute('aria-label', `${h.with}と こうかん`);
+      list.appendChild(li);
+    }
+    $('tradeHistTitle').hidden = !tradeData().history.length;
+    tradeView('home');
+  }
+  function openTrade() {
+    if (!user) return;
+    resetTrade();
+    renderTradeHome();
+    $('tradeOverlay').classList.add('show');
+    resumeTrade();
+  }
+  function closeTrade() {
+    $('tradeOverlay').classList.remove('show');
+    if ($('bookOverlay').classList.contains('show')) openBook();
+  }
+  function resetTrade() {
+    stopTradePoll();
+    Object.assign(tr, { role: null, code: null, id: null, doc: null, mine: null, busy: false, finishing: false, expires: 0, entry: '' });
+  }
+  const savePending = () => save(TRADE_PENDING, { code: tr.code, id: tr.id, role: tr.role });
+  const clearPending = () => { try { localStorage.removeItem(TRADE_PENDING); } catch {} };
+
+  // シールを えらぶ がめん（もっている シールを 1しゅるい 1つずつ、あたらしい じゅん）
+  function openTradePick() {
+    const grid = $('tradePickGrid');
+    grid.innerHTML = '';
+    const counts = {};
+    for (const s of stickers) counts[s] = (counts[s] || 0) + 1;
+    for (const s of [...new Set(stickers)].reverse()) {
+      const d = document.createElement('div');
+      showSticker(d, s);
+      if (counts[s] > 1) { const c = document.createElement('span'); c.className = 'cnt'; c.textContent = '×' + counts[s]; d.appendChild(c); }
+      d.setAttribute('role', 'button');
+      d.tabIndex = 0;
+      d.setAttribute('aria-label', 'この シールを あげる');
+      d.addEventListener('click', () => pickTradeSticker(s));
+      d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickTradeSticker(s); } });
+      grid.appendChild(d);
+    }
+    const o = $('tradePickOther');
+    o.hidden = tr.role !== 'b';
+    if (tr.role === 'b') {
+      o.innerHTML = '';
+      const t = document.createElement('span');
+      t.textContent = `${tr.doc.a}が だす シール`;
+      o.append(t, miniSticker(tr.doc.aSticker));
+    }
+    $('tradePickWait').textContent = '';
+    tradeView('pick');
+  }
+
+  async function pickTradeSticker(s) {
+    if (tr.busy) return;
+    tr.busy = true;
+    tr.mine = s;
+    $('tradePickWait').textContent = 'ちょっと まってね…';
+    try {
+      if (tr.role === 'a') await hostTrade(s);
+      else await joinPick(s);
+    } catch {
+      tradeMsg('つながらない みたい…\nインターネットを たしかめてね');
+    } finally { tr.busy = false; }
+  }
+
+  // A: あいている コードを さがして こうかんを つくる
+  async function hostTrade(s) {
+    let denied = 0;
+    for (let i = 0; i < 10; i++) {
+      const code = String(rand(0, 9999)).padStart(4, '0');
+      const old = await tradeGet(code);
+      const id = newId();
+      const fields = { id, a: user, aSticker: s, b: '', bSticker: '', aOk: false, bOk: false, aDone: false, bDone: false, state: 'open' };
+      const r = await tradeWrite(code, fields, { pre: old ? { updateTime: old.updateTime } : { exists: false }, mask: false, created: true });
+      if (r === 'denied') { denied++; continue; }   // まだ だれかが つかっている コード
+      if (r === 'conflict') continue;
+      Object.assign(tr, { code, id, doc: { ...fields, updateTime: r }, expires: Date.now() + TRADE_WAIT_MS });
+      savePending();
+      $('tradeCode').textContent = code;
+      showSticker($('tradeCodeSticker'), s);
+      setTradeWait($('tradeCodeWait'), 'あいてを まってるよ');
+      tradeView('code');
+      startTradePoll();
+      return;
+    }
+    if (denied >= 10) tradeMsg('いまは こうかん できない みたい。\nおとなの ひとに きいてね');
+    else throw new Error('no code');
+  }
+  function setTradeWait(el, text, hot = false) {
+    el.className = 'trade-wait' + (hot ? ' hot' : '');
+    el.textContent = text;
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.textContent = '…';
+    el.appendChild(dot);
+  }
+
+  // B: コードを いれる
+  function renderEntry() {
+    const box = $('tradeEntry');
+    box.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+      const sp = document.createElement('span');
+      sp.textContent = tr.entry[i] || '';
+      if (i === tr.entry.length) sp.className = 'cur';
+      box.appendChild(sp);
+    }
+    $('tradeKeys').querySelector('.ok').disabled = tr.entry.length < 4 || tr.busy;
+  }
+  (function buildKeys() {
+    const keys = $('tradeKeys');
+    for (const k of ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK']) {
+      const b = document.createElement('button');
+      b.textContent = k === 'OK' ? 'つぎへ' : k;
+      if (k === 'OK') b.className = 'ok';
+      if (k === '⌫') b.setAttribute('aria-label', 'ひとつ けす');
+      b.addEventListener('click', () => entryKey(k));
+      keys.appendChild(b);
+    }
+  })();
+  function entryKey(k) {
+    if (tr.busy) return;
+    $('tradeEntryError').textContent = '';
+    if (k === '⌫') tr.entry = tr.entry.slice(0, -1);
+    else if (k === 'OK') { if (tr.entry.length === 4) joinCode(tr.entry); return; }
+    else if (tr.entry.length < 4) { tr.entry += k; tone(520 + +k * 30, 0, .05, 'triangle', .1); }
+    renderEntry();
+  }
+  document.addEventListener('keydown', e => {
+    if (!$('tradeOverlay').classList.contains('show') || tr.view !== 'enter') return;
+    if (/^[0-9]$/.test(e.key)) entryKey(e.key);
+    else if (e.key === 'Backspace') entryKey('⌫');
+    else if (e.key === 'Enter') { e.preventDefault(); entryKey('OK'); }
+  });
+  function entryError(text) {
+    $('tradeEntryError').textContent = text;
+    tr.entry = '';
+    renderEntry();
+    sfx.bad();
+  }
+
+  async function joinCode(code) {
+    tr.busy = true; renderEntry();
+    try {
+      const t = await tradeGet(code);
+      const fresh = t && Date.now() - Date.parse(t.createdAt) < TRADE_WAIT_MS + 5 * 60 * 1000;
+      if (!t || t.state !== 'open' || !fresh || t.aOk && t.bOk) return entryError('その ばんごうは みつからないよ');
+      if (t.a === user) return entryError('じぶんの ばんごうだよ。あいての ばんごうを いれてね');
+      if (t.b && t.b !== user) return entryError('その こうかんは もう はじまっているよ');
+      Object.assign(tr, { role: 'b', code, id: t.id, doc: t });
+      if (!t.b) {
+        const r = await tradeUpdate({ b: user }, x => x.state === 'open' && !x.b);
+        if (r !== tr.doc.updateTime) { resetTrade(); tr.role = 'b'; return entryError('その ばんごうは もう つかえないよ'); }
+      }
+      savePending();
+      openTradePick();
+      startTradePoll();
+    } catch {
+      entryError('つながらない みたい…');
+    } finally { tr.busy = false; if (tr.view === 'enter') renderEntry(); }
+  }
+  async function joinPick(s) {
+    const r = await tradeUpdate({ bSticker: s }, x => x.state === 'open' && !x.bSticker);
+    if (r === 'gone' || r === 'changed' || r === 'denied' || r === 'conflict') {
+      if (tr.doc && tr.doc.state === 'cancel') return tradeEnded(true);
+      return tradeMsg('うまく いかなかったよ。\nもういちど はじめから やってね');
+    }
+    showDeal();
+  }
+
+  // 2人の シールが きまった がめん
+  function showDeal() {
+    const t = tr.doc;
+    showSticker($('dealMine'), mySticker(t));
+    showSticker($('dealTheirs'), theirSticker(t));
+    zoomable($('dealMine'), mySticker(t));
+    zoomable($('dealTheirs'), theirSticker(t));
+    $('dealTheirsWho').textContent = `${other(t)}から もらう`;
+    const rm = rarityOf(mySticker(t)), rt = rarityOf(theirSticker(t));
+    $('dealMineRare').textContent = rm > 1 ? '★'.repeat(Math.min(rm, 5)) : '';
+    $('dealTheirsRare').textContent = rt > 1 ? '★'.repeat(Math.min(rt, 5)) : '';
+    if (tr.view !== 'deal') { tradeView('deal'); tone(660, 0, .1); tone(880, .1, .12); }
+    updateDeal();
+  }
+  function updateDeal() {
+    const t = tr.doc;
+    const meOk = tr.role === 'a' ? t.aOk : t.bOk, themOk = tr.role === 'a' ? t.bOk : t.aOk;
+    $('dealMineOk').textContent = meOk ? '✅ OK' : '';
+    $('dealTheirsOk').textContent = themOk ? '✅ OK' : '';
+    $('dealOk').hidden = meOk;
+    const st = $('dealStatus');
+    if (meOk) setTradeWait(st, `${other(t)}の OKを まってるよ`);
+    else { st.textContent = themOk ? `${other(t)}は OKだよ！ 「こうかんする！」を おしてね` : ''; st.className = 'trade-wait' + (themOk ? ' hot' : ''); }
+  }
+  $('dealOk').addEventListener('click', async () => {
+    if (tr.busy || !tr.doc) return;
+    if (!stickers.includes(mySticker(tr.doc))) return tradeMsg('あげる シールが みつからないよ');
+    if (tradesToday() >= TRADE_LIMIT) return tradeMsg('きょうは もう 5かい こうかん したよ。\nまた あしたね！');
+    tr.busy = true;
+    $('dealOk').disabled = true;
+    try {
+      const r = await tradeUpdate(tr.role === 'a' ? { aOk: true } : { bOk: true }, x => x.state === 'open');
+      if (r === 'gone' || r === 'changed') tradeEnded(true);
+      else if (r === 'denied' || r === 'conflict') tradeMsg('うまく いかなかったよ。\nもういちど はじめから やってね');
+      else { sfx.good(); onTradeDoc(tr.doc); }
+    } catch {
+      $('dealStatus').textContent = 'つながらない みたい… もういちど おしてね';
+    } finally { tr.busy = false; $('dealOk').disabled = false; }
+  });
+
+  // --- 1.5びょうごとに ようすを みる ---
+  function startTradePoll() {
+    stopTradePoll();
+    tr.timer = setInterval(async () => {
+      if (tr.busy || !tr.code) return;
+      try {
+        const t = await tradeGet(tr.code);
+        if (!tr.code || tr.busy) return;
+        onTradeDoc(t && t.id === tr.id ? t : null);
+      } catch {}
+    }, 1500);
+  }
+  function stopTradePoll() { clearInterval(tr.timer); tr.timer = 0; }
+
+  function onTradeDoc(t) {
+    if (!t) return tradeEnded(true);
+    tr.doc = t;
+    if (t.aOk && t.bOk) return finishTrade();
+    if (t.state === 'cancel') return tradeEnded(true);
+    if (tr.role === 'a') {
+      if (tr.view === 'code' && Date.now() > tr.expires && !t.b) { cancelTrade(); return tradeMsg('じかんぎれ に なったよ。\nもういちど コードを つくってね'); }
+      if (t.bSticker) showDeal();
+      else if (t.b && tr.view === 'code') setTradeWait($('tradeCodeWait'), `${t.b}が きたよ！ シールを えらんでるよ`, true);
+    } else if (tr.view === 'deal') updateDeal();
+  }
+  function tradeEnded(byOther) {
+    const name = tr.doc && other(tr.doc);
+    clearPending();
+    resetTrade();
+    tradeMsg(byOther && name ? `${name}が こうかんを やめたよ` : 'こうかんは おわったよ');
+  }
+
+  // やめる（2人とも OK の あとは やめられない）
+  async function cancelTrade() {
+    stopTradePoll();
+    if (tr.code && tr.doc) {
+      try {
+        const r = await tradeUpdate({ state: 'cancel' }, x => x.state === 'open' && !(x.aOk && x.bOk));
+        if (r === 'changed' && tr.doc.aOk && tr.doc.bOk) return finishTrade();
+      } catch {}
+    }
+    clearPending();
+    resetTrade();
+  }
+  $('tradeOverlay').querySelectorAll('[data-cancel]').forEach(b => b.addEventListener('click', async () => {
+    if (tr.busy && tr.view !== 'enter') return;
+    const wasCode = !!tr.code;
+    await cancelTrade();
+    if (wasCode && tr.finishing) return;
+    renderTradeHome();
+  }));
+
+  // こうかんを じぶんの データに いれる（おなじ こうかんは 1かいだけ）
+  function applyTrade(t, role) {
+    const td = tradeData();
+    if (td.applied.includes(t.id)) return false;
+    const mine = role === 'a' ? t.aSticker : t.bSticker, got = role === 'a' ? t.bSticker : t.aSticker;
+    const i = stickers.lastIndexOf(mine);
+    if (i >= 0) stickers.splice(i, 1);
+    stickers.push(got);
+    const today = dayKey(new Date());
+    td.days[today] = (td.days[today] || 0) + 1;
+    for (const k of Object.keys(td.days)) if (k < dayKey(addDays(new Date(), -14))) delete td.days[k];
+    td.total++;
+    td.history.unshift({ with: role === 'a' ? t.b : t.a, gave: mine, got, at: today });
+    td.history = td.history.slice(0, 20);
+    td.applied = [...td.applied, t.id].slice(-30);
+    save(TRADE_KEY, trade);
+    save(STORE_KEY, stickers);
+    updateCount();
+    if (user) flushCloudSave();
+    return true;
+  }
+  async function markDone(code, id, role) {
+    try {
+      const t = await tradeGet(code);
+      if (t && t.id === id && !t[role + 'Done']) await tradeWrite(code, { [role + 'Done']: true }, { pre: { updateTime: t.updateTime } });
+    } catch {}
+  }
+
+  function finishTrade() {
+    if (tr.finishing) return;
+    tr.finishing = true;
+    stopTradePoll();
+    const t = tr.doc, role = tr.role;
+    applyTrade(t, role);
+    clearPending();
+    markDone(tr.code, tr.id, role);
+    const give = $('doneGive'), got = $('doneGot');
+    showSticker(give, mySticker(t));
+    showSticker(got, theirSticker(t));
+    zoomable(got, theirSticker(t));
+    for (const el of [give, got]) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+    $('doneMsg').textContent = `${other(t)}と こうかん できたよ！`;
+    tradeView('done');
+    tone(523, 0, .12); tone(659, .12, .12); tone(784, .24, .25);
+    setTimeout(() => { sfx.win(); confetti(); }, 900);
+  }
+  $('tradeDoneBtn').addEventListener('click', () => { resetTrade(); closeTrade(); });
+  $('tradeMsgBack').addEventListener('click', () => { resetTrade(); renderTradeHome(); });
+  $('tradeClose').addEventListener('click', closeTrade);
+  $('tradeBtn').addEventListener('click', openTrade);
+  $('tradeHost').addEventListener('click', () => { resetTrade(); tr.role = 'a'; openTradePick(); });
+  $('tradeJoin').addEventListener('click', () => {
+    resetTrade(); tr.role = 'b';
+    $('tradeEntryError').textContent = '';
+    renderEntry();
+    tradeView('enter');
+  });
+
+  // アプリを とじて とちゅうに なった こうかんを かたづける。
+  // あいてが あとから OK して こうかんが できていたら、ここで うけとる
+  async function resumeTrade() {
+    const p = load(TRADE_PENDING, null);
+    if (!p || !user || tr.code) return;
+    try {
+      const t = await tradeGet(p.code);
+      if (t && t.id === p.id) {
+        if (t.aOk && t.bOk) {
+          if (applyTrade(t, p.role)) showToast(`🤝 ${p.role === 'a' ? t.b : t.a}との こうかんが できたよ！`);
+          await markDone(p.code, p.id, p.role);
+          if ($('tradeOverlay').classList.contains('show') && tr.view === 'home') renderTradeHome();
+        } else if (t.state === 'open') {
+          await tradeWrite(p.code, { state: 'cancel' }, { pre: { updateTime: t.updateTime } });
+        }
+      }
+      clearPending();
+    } catch {}
+  }
+
   // ---------- ログインと クラウド ほぞん（Firebase Firestore） ----------
   // データは Firestore の users/{なまえ} に ほぞんする。ブラウザにも コピーを おいておき、
   // つながらない ときも あそべるように している。
   const FIREBASE = { apiKey: 'AIzaSyCdVNAU_JfY1xAsn853z1tSH45tY_sE6U8', projectId: 'count-1106d' };
   const USER_KEY = 'make10.user';
   const DIRTY_KEY = 'make10.dirty'; // まだ クラウドに おくれていない かわりが ある
-  const SYNC_KEYS = [STORE_KEY, LOG_KEY, BONUS_KEY, KIND_KEY, BYLEVEL_KEY];
+  const SYNC_KEYS = [STORE_KEY, LOG_KEY, BONUS_KEY, KIND_KEY, BYLEVEL_KEY, TRADE_KEY];
   let user = load(USER_KEY, null);
   let synced = false;        // クラウドの データを 1かい よみこんだら true（それまでは うわがきしない）
   let saveTimer = null, applying = false;
@@ -1967,11 +2553,12 @@
       bonus: f.bonus ? fromFs(f.bonus) : {},
       kind: f.kind ? fromFs(f.kind) : null,
       byLevel: f.byLevel ? fromFs(f.byLevel) : {},
+      trade: f.trade ? fromFs(f.trade) : {},
     };
   }
 
   async function cloudPut(keepalive = false) {
-    const body = { fields: toFs({ name: user, stickers, log, bonus, kind, byLevel, updatedAt: new Date() }).mapValue.fields };
+    const body = { fields: toFs({ name: user, stickers, log, bonus, kind, byLevel, trade: tradeData(), updatedAt: new Date() }).mapValue.fields };
     const res = await fetch(docUrl(user), { method: 'PATCH', keepalive, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (!res.ok) throw new Error('put ' + res.status);
     try { localStorage.removeItem(DIRTY_KEY); } catch {}
@@ -2000,9 +2587,9 @@
   // クラウドの データを ブラウザに いれる
   function applyData(d) {
     applying = true;
-    stickers = d.stickers; log = d.log; bonus = d.bonus; byLevel = d.byLevel || {};
+    stickers = d.stickers; log = d.log; bonus = d.bonus; byLevel = d.byLevel || {}; trade = d.trade || {};
     if (d.kind && KINDS[d.kind]) kind = d.kind;
-    save(STORE_KEY, stickers); save(LOG_KEY, log); save(BONUS_KEY, bonus); save(KIND_KEY, kind); save(BYLEVEL_KEY, byLevel);
+    save(STORE_KEY, stickers); save(LOG_KEY, log); save(BONUS_KEY, bonus); save(KIND_KEY, kind); save(BYLEVEL_KEY, byLevel); save(TRADE_KEY, tradeData());
     applying = false;
     updateCount();
     if (!$('menu').hidden) renderMenu();
@@ -2014,13 +2601,18 @@
     for (const k in local.log) out.log[k] = (out.log[k] || 0) + local.log[k];
     out.byLevel = { ...(remote.byLevel || {}) };
     for (const k in local.byLevel) out.byLevel[k] = (out.byLevel[k] || 0) + local.byLevel[k];
+    const rt = remote.trade || {}, lt = local.trade || {};
+    out.trade = { days: { ...(rt.days || {}) }, total: (rt.total || 0) + (lt.total || 0),
+      history: [...(lt.history || []), ...(rt.history || [])].slice(0, 20),
+      applied: [...new Set([...(rt.applied || []), ...(lt.applied || [])])].slice(-30) };
+    for (const k in lt.days || {}) out.trade.days[k] = (out.trade.days[k] || 0) + lt.days[k];
     return out;
   }
 
   // ログイン ちゅう: クラウドが ただしい データ。（ログインした ときだけ、まえの データを まぜる）
   async function syncFromCloud(mergeLocal = false) {
     const remote = await cloudGet(user);
-    const local = { stickers, log, bonus, kind, byLevel };
+    const local = { stickers, log, bonus, kind, byLevel, trade: tradeData() };
     const keepLocal = !mergeLocal && isDirty();   // まだ おくれていない あたらしい データが ある
     if (remote && !keepLocal) applyData(mergeLocal ? mergeInto(remote, local) : remote);
     synced = true;
@@ -2089,8 +2681,9 @@
     $('logoutBtn').disabled = true;
     try { await flushCloudSave(); } catch {}
     applying = true;
-    stickers = []; log = {}; bonus = {}; byLevel = {};
-    save(STORE_KEY, stickers); save(LOG_KEY, log); save(BONUS_KEY, bonus); save(BYLEVEL_KEY, byLevel);
+    stickers = []; log = {}; bonus = {}; byLevel = {}; trade = {};
+    save(STORE_KEY, stickers); save(LOG_KEY, log); save(BONUS_KEY, bonus); save(BYLEVEL_KEY, byLevel); save(TRADE_KEY, trade);
+    clearPending();
     applying = false;
     try { localStorage.removeItem(USER_KEY); localStorage.removeItem(DIRTY_KEY); } catch {}
     user = null; synced = false;
@@ -2113,7 +2706,7 @@
   updateCount();
   showMenu();
   showUser();
-  if (user) syncFromCloud().catch(() => setSync('⚠️ つながっていません'));
+  if (user) syncFromCloud().then(resumeTrade).catch(() => setSync('⚠️ つながっていません'));
   else showLogin();
   loadStickerImages();
   loadSprites();

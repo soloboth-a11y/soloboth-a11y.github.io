@@ -7,12 +7,13 @@ rules_version = '2';
 // - なまえを しっている ときだけ よめる（なまえの 一覧は とれない）
 // - アプリが つかう かたちの データだけ かきこめる
 // - けすことは できない
+// - シールこうかんは trades/{4けたの コード} で 2人が じゅんばんに かきかえる
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function isValidUser(name) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['name', 'stickers', 'log', 'bonus', 'kind', 'byLevel', 'updatedAt'])
+      return d.keys().hasOnly(['name', 'stickers', 'log', 'bonus', 'kind', 'byLevel', 'trade', 'updatedAt'])
         && d.keys().hasAll(['name', 'stickers', 'updatedAt'])
         && d.name == name
         && name.size() >= 1 && name.size() <= 20
@@ -20,6 +21,7 @@ service cloud.firestore {
         && (!('log' in d) || d.log is map)
         && (!('bonus' in d) || d.bonus is map)
         && (!('byLevel' in d) || d.byLevel is map)
+        && (!('trade' in d) || d.trade is map)
         && (!('kind' in d) || (d.kind is string && d.kind.size() <= 20))
         && d.updatedAt is timestamp;
     }
@@ -29,6 +31,51 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if isValidUser(name);
       allow delete: if false;
+    }
+
+    // ---- シールこうかん ----
+    function validTrade(code, d) {
+      return code.matches('^[0-9]{4}$')
+        && d.keys().hasOnly(['id', 'a', 'aSticker', 'b', 'bSticker', 'aOk', 'bOk', 'aDone', 'bDone', 'state', 'createdAt'])
+        && d.keys().hasAll(['id', 'a', 'aSticker', 'b', 'bSticker', 'aOk', 'bOk', 'aDone', 'bDone', 'state', 'createdAt'])
+        && d.id is string && d.id.size() >= 4 && d.id.size() <= 40
+        && d.a is string && d.a.size() >= 1 && d.a.size() <= 20
+        && d.b is string && d.b.size() <= 20 && d.b != d.a
+        && d.aSticker is string && d.aSticker.size() >= 1 && d.aSticker.size() <= 300
+        && d.bSticker is string && d.bSticker.size() <= 300
+        && d.aOk is bool && d.bOk is bool && d.aDone is bool && d.bDone is bool
+        && d.state in ['open', 'cancel']
+        && d.createdAt is timestamp
+        && ((!d.aOk && !d.bOk) || d.bSticker != '')          // OK は 2人の シールが きまってから
+        && ((!d.aDone && !d.bDone) || (d.aOk && d.bOk));     // うけとりは 2人とも OK の あと
+    }
+    // まだ つかっている こうかん（この あいだは べつの こうかんで うわがき できない）
+    function isActive(r) {
+      return r.state == 'open' && !(r.aDone && r.bDone)
+        && (request.time < r.createdAt + duration.value(15, 'm')
+            || (r.aOk && r.bOk && request.time < r.createdAt + duration.value(1, 'd')));
+    }
+    // あたらしい こうかんの はじまり
+    function isNewTrade(d) {
+      return d.b == '' && d.bSticker == '' && !d.aOk && !d.bOk && !d.aDone && !d.bDone
+        && d.state == 'open' && d.createdAt == request.time;
+    }
+    // こうかんの つぎの いっぽ（きまった ことは もどせない）
+    function isStep(r, d) {
+      return d.id == r.id && d.a == r.a && d.aSticker == r.aSticker && d.createdAt == r.createdAt
+        && (r.b == '' || d.b == r.b)
+        && (r.bSticker == '' || d.bSticker == r.bSticker)
+        && (!r.aOk || d.aOk) && (!r.bOk || d.bOk)
+        && (!r.aDone || d.aDone) && (!r.bDone || d.bDone)
+        && !(r.aOk && r.bOk && d.state != 'open');           // 2人とも OK したら やめられない
+    }
+    match /trades/{code} {
+      allow get: if true;
+      allow list, delete: if false;
+      allow create: if validTrade(code, request.resource.data) && isNewTrade(request.resource.data);
+      allow update: if validTrade(code, request.resource.data)
+        && ((isActive(resource.data) && isStep(resource.data, request.resource.data))
+            || (!isActive(resource.data) && isNewTrade(request.resource.data)));
     }
   }
 }
