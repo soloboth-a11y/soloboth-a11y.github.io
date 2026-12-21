@@ -323,12 +323,13 @@
   .trade-big:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--shadow); }
   .trade-big:disabled { opacity: .45; cursor: default; transform: none; }
   .trade-left { font-weight: 800; color: var(--good); }
+  .trade-preset { margin: 10px 0 0; }
   .trade-left.none { color: var(--bad); }
   .trade-h3 { font-size: 16px; margin: 18px 0 6px; color: var(--sub); }
   .trade-history { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 700; text-align: left; }
   .trade-history li { display: flex; align-items: center; gap: 6px; background: var(--bg); border-radius: 14px; padding: 6px 10px; }
   .trade-history .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .trade-history .day { color: var(--sub); font-size: 12px; }
+  .trade-history .when { color: var(--sub); font-size: 12px; }
   .mini { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; font-size: 27px; line-height: 1; flex-shrink: 0; }
   .mini img, .trade-st img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .trade-code { font-size: 60px; font-weight: 900; letter-spacing: .15em; color: var(--accent); margin: 4px 0; font-variant-numeric: tabular-nums; }
@@ -389,6 +390,7 @@
   }
   .zoom-sticker img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .zoom-info { font-size: 20px; font-weight: 800; margin-top: 10px; min-height: 1.3em; }
+  .zoom-card .primary { margin-top: 10px; }
   .zoom-info .stars { display: block; color: var(--accent); letter-spacing: 2px; }
   .zoom-close { background: var(--card); color: var(--ink); font-weight: 800; font-size: 16px; padding: 6px 18px; border-radius: 999px; }
 
@@ -626,6 +628,7 @@
 
     <section data-view="home">
       <div class="sub">ちかくに いる おともだちと、シールを 1まいずつ とりかえっこ しよう</div>
+      <div class="trade-other trade-preset" id="tradePreset" hidden></div>
       <div class="trade-left" id="tradeLeft"></div>
       <div class="trade-start">
         <button class="trade-big" id="tradeHost"><span class="ic">🎁</span>コードを つくる<small>さきに シールを えらぶよ</small></button>
@@ -638,7 +641,7 @@
 
     <section data-view="pick" hidden>
       <div class="trade-other" id="tradePickOther" hidden></div>
-      <div class="sub" style="margin-top:10px">あげる シールを 1まい えらんでね</div>
+      <div class="sub" style="margin-top:10px">あげる シールを 1まい えらんでね<br>（タップすると おおきく みられるよ）</div>
       <div class="book trade-pick" id="tradePickGrid"></div>
       <div class="trade-wait" id="tradePickWait"></div>
       <button class="secondary" data-cancel>やめる</button>
@@ -701,6 +704,7 @@
   <div class="zoom-card">
     <div class="zoom-sticker" id="zoomSticker"></div>
     <div class="zoom-info" id="zoomInfo"></div>
+    <button class="primary" id="zoomAction" hidden></button>
   </div>
   <div class="zoom-close">タップで とじる</div>
 </div>
@@ -1438,17 +1442,24 @@
   });
 
   // ---------- シールを おおきく みる ----------
-  function zoomable(el, s) {
+  // action: { label, run } を わたすと、おおきく した がめんに ボタンが でる
+  function zoomable(el, s, action = null) {
+    const first = !el._zoom;
+    el._zoom = { s, action };
+    if (!first) return;   // おなじ ばしょを なんども つかうときは なかみだけ かえる
     el.dataset.zoom = '';
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', 'シールを おおきく みる');
-    el.addEventListener('click', () => openZoom(s));
-    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(s); } });
+    el.addEventListener('click', () => openZoom(el._zoom.s, el._zoom.action));
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(el._zoom.s, el._zoom.action); } });
   }
-  let zoomBack = null;
-  function openZoom(s) {
+  let zoomBack = null, zoomRun = null;
+  function openZoom(s, action = null) {
     zoomBack = document.activeElement;
+    zoomRun = action && action.run;
+    $('zoomAction').hidden = !action;
+    if (action) $('zoomAction').textContent = action.label;
     showSticker($('zoomSticker'), s);
     const r = rarityOf(s), have = stickers.filter(x => x === s).length;
     const info = $('zoomInfo');
@@ -1473,6 +1484,13 @@
     if (zoomBack && zoomBack.focus) zoomBack.focus();
   }
   $('zoomOverlay').addEventListener('click', closeZoom);
+  $('zoomAction').addEventListener('click', e => {
+    e.stopPropagation();
+    const run = zoomRun;
+    zoomBack = null;
+    closeZoom();
+    if (run) run();
+  });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('zoomOverlay').classList.contains('show')) closeZoom(); });
 
   $('gachaNext').addEventListener('click', () => {
@@ -1661,7 +1679,11 @@
     const total = Math.max(STICKERS.length, Math.ceil(stickers.length / 5) * 5);
     for (let i = 0; i < total; i++) {
       const d = document.createElement('div');
-      if (i < stickers.length) { showSticker(d, stickers[i]); zoomable(d, stickers[i]); }
+      if (i < stickers.length) {
+        const st = stickers[i];
+        showSticker(d, st);
+        zoomable(d, st, user ? { label: '🤝 これで こうかん', run: () => tradeWith(st) } : null);
+      }
       else { d.className = 'empty'; d.textContent = '・'; }
       book.appendChild(d);
     }
@@ -2155,7 +2177,7 @@
       who.className = 'who';
       who.textContent = h.with;
       const day = document.createElement('span');
-      day.className = 'day';
+      day.className = 'when';
       day.textContent = h.at ? h.at.slice(5).replace('-', '/') : '';
       const arrow = document.createElement('span');
       arrow.textContent = '→';
@@ -2164,22 +2186,36 @@
       list.appendChild(li);
     }
     $('tradeHistTitle').hidden = !tradeData().history.length;
+    const pre = $('tradePreset');
+    const preset = tr.preset && stickers.includes(tr.preset) ? tr.preset : null;
+    tr.preset = preset;
+    pre.hidden = !preset;
+    pre.innerHTML = '';
+    if (preset) {
+      const t = document.createElement('span');
+      t.textContent = 'この シールを あげるよ';
+      pre.append(miniSticker(preset), t);
+    }
+    $('tradeHost').querySelector('small').textContent = preset ? 'この シールで ばんごうを だすよ' : 'さきに シールを えらぶよ';
     tradeView('home');
   }
-  function openTrade() {
+  function openTrade(preset = null) {
     if (!user) return;
     resetTrade();
+    tr.preset = preset;
     renderTradeHome();
     $('tradeOverlay').classList.add('show');
     resumeTrade();
   }
+  // シールちょうで みていた シールで こうかんを はじめる
+  function tradeWith(s) { openTrade(s); }
   function closeTrade() {
     $('tradeOverlay').classList.remove('show');
     if ($('bookOverlay').classList.contains('show')) openBook();
   }
   function resetTrade() {
     stopTradePoll();
-    Object.assign(tr, { role: null, code: null, id: null, doc: null, mine: null, busy: false, finishing: false, expires: 0, entry: '' });
+    Object.assign(tr, { role: null, code: null, id: null, doc: null, mine: null, busy: false, finishing: false, expires: 0, entry: '', preset: null });
   }
   const savePending = () => save(TRADE_PENDING, { code: tr.code, id: tr.id, role: tr.role });
   const clearPending = () => { try { localStorage.removeItem(TRADE_PENDING); } catch {} };
@@ -2194,11 +2230,7 @@
       const d = document.createElement('div');
       showSticker(d, s);
       if (counts[s] > 1) { const c = document.createElement('span'); c.className = 'cnt'; c.textContent = '×' + counts[s]; d.appendChild(c); }
-      d.setAttribute('role', 'button');
-      d.tabIndex = 0;
-      d.setAttribute('aria-label', 'この シールを あげる');
-      d.addEventListener('click', () => pickTradeSticker(s));
-      d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickTradeSticker(s); } });
+      zoomable(d, s, { label: '🤝 これを あげる', run: () => pickTradeSticker(s) });
       grid.appendChild(d);
     }
     const o = $('tradePickOther');
@@ -2316,8 +2348,9 @@
         if (r !== tr.doc.updateTime) { resetTrade(); tr.role = 'b'; return entryError('その ばんごうは もう つかえないよ'); }
       }
       savePending();
-      openTradePick();
       startTradePoll();
+      if (tr.preset && stickers.includes(tr.preset)) { tr.busy = false; await pickTradeSticker(tr.preset); }
+      else openTradePick();
     } catch {
       entryError('つながらない みたい…');
     } finally { tr.busy = false; if (tr.view === 'enter') renderEntry(); }
@@ -2473,9 +2506,15 @@
   $('tradeMsgBack').addEventListener('click', () => { resetTrade(); renderTradeHome(); });
   $('tradeClose').addEventListener('click', closeTrade);
   $('tradeBtn').addEventListener('click', openTrade);
-  $('tradeHost').addEventListener('click', () => { resetTrade(); tr.role = 'a'; openTradePick(); });
+  $('tradeHost').addEventListener('click', () => {
+    const preset = tr.preset;
+    resetTrade(); tr.role = 'a';
+    if (preset) { setTradeWait($('tradeLeft'), 'ばんごうを つくってるよ'); pickTradeSticker(preset); }
+    else openTradePick();
+  });
   $('tradeJoin').addEventListener('click', () => {
-    resetTrade(); tr.role = 'b';
+    const preset = tr.preset;
+    resetTrade(); tr.role = 'b'; tr.preset = preset;
     $('tradeEntryError').textContent = '';
     renderEntry();
     tradeView('enter');
