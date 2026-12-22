@@ -450,6 +450,7 @@
   #arView.show { display: block; }
   #arView.nocam { background: radial-gradient(circle at 30% 20%, #ffd9c2, #b9a7ff 60%, #6f5bd6); }
   #arVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #arView.front #arVideo { transform: scaleX(-1); }   /* インカメラは かがみの ように */
   #arView.nocam #arVideo { display: none; }
   #arLayer { position: absolute; inset: 0; }
   .ar-sticker {
@@ -729,6 +730,7 @@
   <div class="ar-top">
     <button class="ar-round" id="arClose">✕ おわる</button>
     <button class="ar-round" id="arCamBtn" aria-label="カメラを つかう" hidden>📷 カメラ</button>
+    <button class="ar-round" id="arFlip" aria-label="カメラを きりかえる" hidden>🔄 じぶん</button>
     <button class="ar-round" id="arDelete" hidden>🗑 けす</button>
   </div>
   <div class="ar-hint" id="arHint" role="status"></div>
@@ -1723,7 +1725,8 @@
   // スマホを うごかしても シールは その ばしょに とまって みえる。センサーが ないときは がめんに くっつく。
   const AR_FOV = 64 * Math.PI / 180;   // カメラの ながい ほうの みえる はんい（だいたい）
   const AR_MAX = 40;                   // はれる シールの かず
-  const ar = { open: false, stream: null, raf: 0, R: null, items: [], sel: null, pointers: new Map(), g: null, hintTimer: 0 };
+  const ar = { open: false, stream: null, raf: 0, R: null, items: [], sel: null, pointers: new Map(), g: null, hintTimer: 0,
+               facing: 'environment', front: false, switching: false };
   const IDENT = [1, 0, 0, 0, 1, 0, 0, 0, 1];
   const mul = (R, v) => [R[0]*v[0] + R[1]*v[1] + R[2]*v[2], R[3]*v[0] + R[4]*v[1] + R[5]*v[2], R[6]*v[0] + R[7]*v[1] + R[8]*v[2]];
   const mulT = (R, v) => [R[0]*v[0] + R[3]*v[1] + R[6]*v[2], R[1]*v[0] + R[4]*v[1] + R[7]*v[2], R[2]*v[0] + R[5]*v[1] + R[8]*v[2]];
@@ -1754,13 +1757,14 @@
   }
   function project(d, C) {       // せかいの むき → がめんの ばしょ（うしろなら null）
     const v = mulT(ar.R || IDENT, d);
+    if (ar.front) v[2] = -v[2];   // インカメラは がめんの おもての ほうを みている（かがみ うつし）
     if (v[2] > -0.2) return null;
     const x = v[0]*C.c + v[1]*C.s, up = -v[0]*C.s + v[1]*C.c;
     return [C.cx + C.f * x / -v[2], C.cy - C.f * up / -v[2]];
   }
   function unproject(x, y, C) {  // がめんの ばしょ → せかいの むき
     const sx = (x - C.cx) / C.f, up = -(y - C.cy) / C.f;
-    return norm(mul(ar.R || IDENT, [sx*C.c - up*C.s, sx*C.s + up*C.c, -1]));
+    return norm(mul(ar.R || IDENT, [sx*C.c - up*C.s, sx*C.s + up*C.c, ar.front ? 1 : -1]));
   }
   function upAt(d, C) {          // いまの がめんの「うえ」を、d に すいちょくな せかいの むきで
     const u = mul(ar.R || IDENT, [-C.s, C.c, 0]), k = dot(u, d);
@@ -1922,7 +1926,7 @@
     let stream = null, err = null;
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: ar.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
       } catch (e) {
         err = e;
         // こまかい じょうけんが あわない カメラ むけに、じょうけん なしで もういちど
@@ -1940,11 +1944,46 @@
     }
     view.classList.remove('nocam');
     ar.stream = stream;
+    // ほんとうに どちらの カメラに なったか（わからない ときは たのんだ ほう）
+    const set = (stream.getVideoTracks()[0] && stream.getVideoTracks()[0].getSettings && stream.getVideoTracks()[0].getSettings()) || {};
+    setFront(set.facingMode ? set.facingMode === 'user' : ar.facing === 'user');
     const v = $('arVideo');
     v.srcObject = stream;
     v.play().catch(() => {});
-    arHint('したの シールを タップして はってね', 4000);
+    if (!ar.switching) arHint('したの シールを タップして はってね', 4000);
+    // カメラが 2つ いじょう ある ときだけ きりかえ ボタンを だす
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      $('arFlip').hidden = !ar.open || devs.filter(d => d.kind === 'videoinput').length < 2;
+    } catch { $('arFlip').hidden = true; }
   }
+
+  // インカメラ ⇄ そとカメラ。はった シールは がめんの おなじ ばしょに のこす
+  function setFront(front) {
+    if (front === ar.front) return;
+    const C = arCam();
+    const keep = ar.items.map(it => ({ it, L: it.L || placeOf(it, C) }));
+    ar.front = front;
+    for (const { it, L } of keep) if (L) { moveTo(it, L.x, L.y, C); it.rot = 0; const q = placeOf(it, C); if (q) it.rot = L.a - q.a; }
+    $('arView').classList.toggle('front', front);
+    $('arFlip').textContent = front ? '🔄 そと' : '🔄 じぶん';
+    $('arFlip').setAttribute('aria-label', front ? 'そとの カメラに する' : 'じぶんを うつす カメラに する');
+  }
+  $('arFlip').addEventListener('click', async () => {
+    if (ar.switching || !ar.open) return;
+    ar.switching = true;
+    $('arFlip').disabled = true;
+    const before = ar.facing;
+    ar.facing = ar.front ? 'environment' : 'user';
+    // iPhone などは カメラを 1つずつ しか つかえないので、まえの カメラを とめてから
+    if (ar.stream) ar.stream.getTracks().forEach(t => t.stop());
+    ar.stream = null;
+    tone(660, 0, .06, 'triangle', .1);
+    await startCamera();
+    if (!ar.stream && ar.open) { ar.facing = before; await startCamera(); }   // だめなら もとに もどす
+    ar.switching = false;
+    $('arFlip').disabled = false;
+  });
 
   function openAR() {
     // iPhone は かたむきセンサーにも きょかが いる。ボタンを おした その ときに きいて、
@@ -1960,6 +1999,7 @@
     view.classList.add('show');
     $('arShot').hidden = true;
     $('arCamBtn').hidden = true;
+    $('arFlip').hidden = true;
     arTray();
     arHint('カメラを じゅんびちゅう…');
     perm.then(() => {
@@ -1977,6 +2017,7 @@
     if (ar.stream) ar.stream.getTracks().forEach(t => t.stop());
     ar.stream = null;
     $('arVideo').srcObject = null;
+    $('arFlip').hidden = true;
     arSelect(null);
     for (const it of ar.items) it.el.remove();
     ar.items = [];
@@ -2012,7 +2053,9 @@
     if (ar.stream && v.videoWidth) {
       frame = document.createElement('canvas');
       frame.width = v.videoWidth; frame.height = v.videoHeight;
-      frame.getContext('2d').drawImage(v, 0, 0);
+      const fg = frame.getContext('2d');
+      if (ar.front) { fg.translate(frame.width, 0); fg.scale(-1, 1); }   // がめんと おなじ かがみ うつし
+      fg.drawImage(v, 0, 0);
     }
     const items = ar.items.filter(it => it.L).map(it => ({ it, L: { ...it.L }, size: it.size }));
     arShotState(false);
