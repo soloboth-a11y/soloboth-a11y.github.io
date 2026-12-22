@@ -457,7 +457,8 @@
     position: absolute; left: 0; top: 0; display: grid; place-items: center; cursor: grab;
     filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); will-change: transform;
   }
-  .ar-sticker img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+  /* たて長の がぞうも わくから はみださない（しゃしんと おなじ ばしょ・おおきさに なる） */
+  .ar-sticker img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   .ar-sticker .emo { line-height: 1; pointer-events: none; }
   .ar-sticker.sel { outline: 3px dashed rgba(255, 255, 255, .9); outline-offset: 6px; border-radius: 14px; }
   .ar-sticker.pop > * { animation: pop .5s cubic-bezier(.2, 1.6, .4, 1); }
@@ -2089,9 +2090,14 @@
           g.drawImage(img, -img.naturalWidth * k / 2, -img.naturalHeight * k / 2, img.naturalWidth * k, img.naturalHeight * k);
         }
       } else {
-        g.font = `${size * .8}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-        g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(it.s, 0, 0);
+        // がめんと おなじ フォントで、がめんと おなじ たかさに かく
+        // （がめんでは 1ぎょうの たかさの まんなかに おかれ、ベースラインは (うえの たかさ − したの たかさ) ÷ 2 の ところ）
+        const emo = it.el.querySelector('.emo'), cs = emo ? getComputedStyle(emo) : null;
+        g.font = `${cs ? cs.fontWeight : 'normal'} ${size * .8}px ${cs ? cs.fontFamily : 'sans-serif'}`;
+        g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        const m = g.measureText(it.s);
+        if (m.fontBoundingBoxAscent != null) g.fillText(it.s, 0, (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        else { g.textBaseline = 'middle'; g.fillText(it.s, 0, 0); }
       }
       g.restore();
     }
